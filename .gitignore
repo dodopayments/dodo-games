@@ -1,11 +1,13 @@
 node_modules/
 dist/
+dist-*/
+.wrangler/
 .DS_Store
 *.log
 .env
 .env.local
-wrangler.toml
 .sisyphus
+.omo/
 test-results/
 playwright-report/
-.omo/
+.game/
