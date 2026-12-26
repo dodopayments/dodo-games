@@ -1,208 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <!--head-->
+    <link rel="stylesheet" href="/src/hub/hub.css" />
+  </head>
+  <body>
+    <a class="skip" href="#games">Skip to games</a>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Dodo Games - Free arcade games by Dodo Payments. Play Flappy Dodo, Payment Invaders, Snake Game, Checkout Rush and more fun browser games.">
-    <meta name="keywords" content="dodo games, free games, arcade games, browser games, flappy dodo, payment games, dodo payments, online games">
-    <meta name="author" content="Dodo Payments">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#050505">
-    <link rel="canonical" href="https://games.dodopayments.com/">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://games.dodopayments.com/">
-    <meta property="og:title" content="Dodo Games | Viral Arcade by Dodo Payments">
-    <meta property="og:description" content="Procrastinate responsibly. Play free arcade games while building your empire of high scores.">
-    <meta property="og:image" content="https://games.dodopayments.com/assets/images/dodo-games.jpg">
-    <meta property="og:site_name" content="Dodo Games">
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://games.dodopayments.com/">
-    <meta name="twitter:title" content="Dodo Games | Viral Arcade">
-    <meta name="twitter:description" content="Free arcade games by Dodo Payments. Procrastinate responsibly.">
-    <meta name="twitter:image" content="https://games.dodopayments.com/assets/images/dodo-games.jpg">
-
-    <!-- Google Analytics -->
-    <script src="assets/analytics.js"></script>
-    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-    <link rel="manifest" href="assets/site.webmanifest">
-    <title>Dodo Games | Free Arcade Games by Dodo Payments</title>
-
-    <link rel="stylesheet" href="assets/dodo-arcade.css">
-    <link rel="stylesheet" href="assets/home.css">
-
-    <!-- Structured Data: site + full game catalog -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Dodo Games",
-        "description": "Free arcade games by Dodo Payments",
-        "url": "https://games.dodopayments.com/",
-        "publisher": {
-            "@type": "Organization",
-            "name": "Dodo Payments",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://games.dodopayments.com/assets/images/dodo-logo.png"
-            }
-        }
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "name": "Dodo Games Arcade",
-        "url": "https://games.dodopayments.com/",
-        "numberOfItems": 14,
-        "itemListElement": [
-            { "@type": "ListItem", "position": 1, "item": { "@type": "VideoGame", "name": "Flappy Dodo", "url": "https://games.dodopayments.com/flappy-dodo/", "genre": "Arcade", "image": "https://games.dodopayments.com/assets/images/flappy-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 2, "item": { "@type": "VideoGame", "name": "Gateway Defender", "url": "https://games.dodopayments.com/ddos-defense-dodo/", "genre": "Action", "image": "https://games.dodopayments.com/assets/images/ddos-defense-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 3, "item": { "@type": "VideoGame", "name": "Payment Invaders", "url": "https://games.dodopayments.com/payment-invaders-dodo/", "genre": "Action", "image": "https://games.dodopayments.com/assets/images/payment-invaders-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 4, "item": { "@type": "VideoGame", "name": "Transaction Snake", "url": "https://games.dodopayments.com/snake-game-dodo/", "genre": "Arcade", "image": "https://games.dodopayments.com/assets/images/snake-game-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 5, "item": { "@type": "VideoGame", "name": "Checkout Rush", "url": "https://games.dodopayments.com/checkout-rush-dodo/", "genre": "Arcade", "image": "https://games.dodopayments.com/assets/images/checkout-rush-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 6, "item": { "@type": "VideoGame", "name": "Dodo Dash", "url": "https://games.dodopayments.com/dodo-dash/", "genre": "Arcade", "image": "https://games.dodopayments.com/assets/images/dodo-dash-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 7, "item": { "@type": "VideoGame", "name": "Merchant Hero", "url": "https://games.dodopayments.com/merchant-hero-dodo/", "genre": "Action", "image": "https://games.dodopayments.com/assets/images/merchant-hero-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 8, "item": { "@type": "VideoGame", "name": "Fraud Whacker", "url": "https://games.dodopayments.com/fraud-whacker-dodo/", "genre": "Arcade", "image": "https://games.dodopayments.com/assets/images/fraud-whacker-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 9, "item": { "@type": "VideoGame", "name": "Revenue 2048", "url": "https://games.dodopayments.com/revenue-2048-dodo/", "genre": "Puzzle", "image": "https://games.dodopayments.com/assets/images/revenue-2048-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 10, "item": { "@type": "VideoGame", "name": "Token Match", "url": "https://games.dodopayments.com/token-match-dodo/", "genre": "Puzzle", "image": "https://games.dodopayments.com/assets/images/token-match-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 11, "item": { "@type": "VideoGame", "name": "Dodo Pong", "url": "https://games.dodopayments.com/dodo-pong/", "genre": "Arcade", "image": "https://games.dodopayments.com/assets/images/dodo-pong-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 12, "item": { "@type": "VideoGame", "name": "Firewall Breaker", "url": "https://games.dodopayments.com/firewall-breaker-dodo/", "genre": "Arcade", "image": "https://games.dodopayments.com/assets/images/firewall-breaker-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 13, "item": { "@type": "VideoGame", "name": "API Wordle", "url": "https://games.dodopayments.com/api-wordle-dodo/", "genre": "Word", "image": "https://games.dodopayments.com/assets/images/api-wordle-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } },
-            { "@type": "ListItem", "position": 14, "item": { "@type": "VideoGame", "name": "Ledger Blocks", "url": "https://games.dodopayments.com/ledger-blocks-dodo/", "genre": "Puzzle", "image": "https://games.dodopayments.com/assets/images/ledger-blocks-dodo-og.jpg", "applicationCategory": "Game", "operatingSystem": "Web Browser", "author": { "@type": "Organization", "name": "Dodo Payments" } } }
-        ]
-    }
-    </script>
-
-    <script src="assets/games-manifest.js" defer></script>
-    <script src="assets/home.js" defer></script>
-</head>
-
-<body>
-    <a class="skip-link" href="#grid">Skip to games</a>
-    <canvas id="bg-canvas" aria-hidden="true"></canvas>
-
-    <!-- Sticky top bar -->
-    <header class="topbar">
-        <div class="topbar__inner">
-            <a class="brand" href="/" aria-label="Dodo Games home">
-                <span class="brand__mark"><img src="assets/images/dodo-logo.png" alt="" width="34" height="34"></span>
-                <span class="brand__word">Dodo <b>Games</b></span>
-            </a>
-            <div class="search" role="search">
-                <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <path d="m21 21-4.3-4.3"></path>
-                </svg>
-                <input id="search" class="search__input" type="search" autocomplete="off"
-                    placeholder="Search games…" aria-label="Search games">
-            </div>
-        </div>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Dodo Games home">
+        <img src="/assets/images/dodo-logo.png" alt="" width="40" height="40" />
+        <span>Dodo Games</span>
+      </a>
+      <nav class="top__links" aria-label="Community">
+        <a href="https://discord.gg/bYqAp4ayYh" target="_blank" rel="noopener">Discord</a>
+        <a href="https://github.com/dodopayments/dodo-games" target="_blank" rel="noopener">GitHub</a>
+      </nav>
     </header>
 
     <main>
-        <div class="shell">
-            <!-- Hero -->
-            <section class="hero" aria-labelledby="hero-title">
-                <div class="hero__mascot"><img src="assets/images/dodo-logo.png" alt="Dodo mascot" width="116" height="116"></div>
-                <span class="hero__eyebrow"><span class="dot" aria-hidden="true"></span>14 Games · Open Source · Free Forever</span>
-                <h1 id="hero-title" class="hero__title">Dodo <span>Games</span></h1>
-                <p class="hero__subtitle">Procrastinate responsibly. Build your empire of high scores while
-                    dodging actual work — a fintech arcade by Dodo Payments.</p>
-            </section>
-
-            <!-- Featured spotlight (rotates by day) -->
-            <section class="spotlight" aria-labelledby="spotlightTitle">
-                <div class="spotlight__body">
-                    <p class="spotlight__eyebrow">★ Featured Today</p>
-                    <h2 id="spotlightTitle" class="spotlight__title">—</h2>
-                    <p id="spotlightHook" class="spotlight__hook">—</p>
-                    <div class="spotlight__meta">
-                        <span class="card__genre" id="spotlightGenre">—</span>
-                    </div>
-                    <a id="spotlightPlay" class="da-btn da-btn--primary" href="/">Play Featured &rarr;</a>
-                </div>
-                <div class="spotlight__media" id="spotlightMedia" aria-hidden="true"></div>
-            </section>
-
-            <!-- Controls: section head + genre filters -->
-            <div class="controls">
-                <div class="section-head">
-                    <h2>All Games</h2>
-                    <span class="count" id="gameCount" aria-live="polite">14 games</span>
-                </div>
-                <div class="filters" id="filters" role="group" aria-label="Filter games by genre"></div>
-            </div>
-
-            <!-- Card grid (rendered from assets/games-manifest.js) -->
-            <section id="grid" class="grid" aria-label="Game catalog">
-                <p class="empty" id="emptyState" hidden>No games match your search. Try another term.</p>
-            </section>
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <div class="hero__scene" id="scene" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 760px)" srcset="/assets/images/hub-ring-small.webp" />
+            <img class="hero__poster" src="/assets/images/hub-ring.webp" alt="" fetchpriority="high" />
+          </picture>
         </div>
+        <div class="hero__words" id="words">
+          <h1 id="hero-title">Dodo Games</h1>
+          <p>
+            Procrastinate responsibly. 14 free 3D games about payments, open source and made for dodging actual work.
+          </p>
+        </div>
+        <section class="pick" id="pick" aria-label="Choose a game">
+          <p class="pick__tag" id="pick-tag">Today's pick</p>
+          <div aria-live="polite">
+            <h2 class="pick__title" id="pick-title">Flappy Dodo</h2>
+            <p class="pick__hook" id="pick-hook">Navigate the volatile market. Avoid the red pipes of churn.</p>
+          </div>
+          <div class="pick__actions">
+            <a class="button" id="pick-play" href="/flappy-dodo/">Play</a>
+            <button class="step" id="previous" type="button" aria-label="Previous game">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
+            </button>
+            <button class="step" id="next" type="button" aria-label="Next game">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg>
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <section class="games" id="games" aria-labelledby="games-title">
+        <div class="games__bar">
+          <h2 id="games-title">All games</h2>
+          <fieldset class="genres" id="genres" aria-label="Filter by genre">
+            <button type="button" data-genre="" aria-pressed="true">All</button>
+            <button type="button" data-genre="Action" aria-pressed="false">Action</button>
+            <button type="button" data-genre="Arcade" aria-pressed="false">Arcade</button>
+            <button type="button" data-genre="Puzzle" aria-pressed="false">Puzzle</button>
+            <button type="button" data-genre="Word" aria-pressed="false">Word</button>
+          </fieldset>
+          <input class="search" id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" />
+          <p class="games__count" id="count" role="status">14 games</p>
+        </div>
+        <ul class="grid" id="grid">
+        <!--cards-->
+        <li class="idea" id="idea">
+          <a href="https://discord.gg/bYqAp4ayYh" target="_blank" rel="noopener">
+            <span class="idea__title">Got a crazy idea?</span>
+            <span>Every game here is open source. Tell us yours on Discord, or build it with us.</span>
+            <span class="idea__go">Submit an idea</span>
+          </a>
+        </li>
+        </ul>
+        <p class="empty" id="empty" hidden>No games match that. Try another word or genre.</p>
+      </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer__inner">
-            <div class="footer__brand">
-                <strong>Dodo Games</strong>
-                <span>Playful, custom-built arcade games by and for the Dodo Payments community.</span>
-            </div>
-            <div class="footer__links">
-                <a class="footer__cta footer__cta--discord" href="https://discord.gg/bYqAp4ayYh" target="_blank" rel="noopener">
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a18.3 18.3 0 0 1 4.4 1.4 18.6 18.6 0 0 0-15.2 0A18.3 18.3 0 0 1 8.8 3.4L8.6 3a19.8 19.8 0 0 0-5 1.4C.6 8.9-.2 13.3.2 17.6a19.9 19.9 0 0 0 6 3l.8-1.4a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.1 0l.5.4a13 13 0 0 1-2 1l.8 1.4a19.9 19.9 0 0 0 6-3c.5-5-.8-9.4-3.9-13.2ZM8.3 15c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"></path></svg>
-                    Join Discord
-                </a>
-                <a class="footer__cta footer__cta--ghost" href="https://github.com/dodopayments/dodo-games" target="_blank" rel="noopener">
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.4 22.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"></path></svg>
-                    GitHub
-                </a>
-            </div>
-            <p class="footer__legal">
-                Open source under the <a href="https://github.com/dodopayments/dodo-games/blob/main/LICENSE" target="_blank" rel="noopener">GNU GPLv3</a> license.
-                Made with caffeine by <a href="https://dodopayments.com" target="_blank" rel="noopener">Dodo Payments</a>.
-            </p>
-        </div>
+    <footer class="foot">
+      <p>
+        Open source under the
+        <a href="https://github.com/dodopayments/dodo-games/blob/main/LICENSE" target="_blank" rel="noopener">GNU GPLv3</a>.
+        Made with caffeine by <a href="https://dodopayments.com" target="_blank" rel="noopener">Dodo Payments</a>.
+      </p>
+      <button class="boss-button" id="boss-button" type="button">Boss nearby?</button>
     </footer>
 
-    <!-- Boss Mode easter egg -->
-    <button class="boss-btn" id="bossBtn" type="button" aria-label="Boss nearby? Hide the games fast">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 21h22L12 2Zm0 5 7.5 12h-15L12 7Zm-1 4v4h2v-4h-2Zm0 5v2h2v-2h-2Z"></path></svg>
-        Boss Nearby?
-    </button>
-
-    <div class="boss-overlay" id="bossOverlay" role="dialog" aria-label="Spreadsheet">
-        <div class="excel-header">
-            <span>AutoSave ● On</span>
-            <span>Q3_Budget_Projections_Final_v2.xlsx - Excel</span>
-            <span>Admin</span>
-        </div>
-        <div class="excel-ribbon">
-            <span>File</span><span>Home</span><span>Insert</span><span>Page Layout</span><span>Formulas</span><span>Data</span><span>Review</span>
-        </div>
-        <div class="excel-grid">
-            <div class="cell cell-head"></div><div class="cell cell-head">A</div><div class="cell cell-head">B</div><div class="cell cell-head">C</div><div class="cell cell-head">D</div><div class="cell cell-head">E</div><div class="cell cell-head">F</div>
-            <div class="cell cell-head">1</div><div class="cell" style="font-weight:bold;">EXPENSE REPORT — Q3</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
-            <div class="cell cell-head">2</div><div class="cell">Category</div><div class="cell">Jan</div><div class="cell">Feb</div><div class="cell">Mar</div><div class="cell">Q1 Total</div><div class="cell">Trend</div>
-            <div class="cell cell-head">3</div><div class="cell">Server Costs</div><div class="cell">$12,040</div><div class="cell">$13,500</div><div class="cell">$11,200</div><div class="cell">$36,740</div><div class="cell neg">-2.4%</div>
-            <div class="cell cell-head">4</div><div class="cell">API Usage</div><div class="cell">$4,000</div><div class="cell">$4,200</div><div class="cell">$5,100</div><div class="cell">$13,300</div><div class="cell pos">+12%</div>
-            <div class="cell cell-head">5</div><div class="cell">Payroll</div><div class="cell">$88,000</div><div class="cell">$88,000</div><div class="cell">$92,400</div><div class="cell">$268,400</div><div class="cell pos">+5%</div>
-            <div class="cell cell-head">6</div><div class="cell">Coffee</div><div class="cell">$800</div><div class="cell">$950</div><div class="cell">$1,200</div><div class="cell">$2,950</div><div class="cell neg">CRITICAL</div>
-            <div class="cell cell-head">7</div><div class="cell">Marketing</div><div class="cell">$22,300</div><div class="cell">$18,900</div><div class="cell">$27,600</div><div class="cell">$68,800</div><div class="cell pos">+8%</div>
-            <div class="cell cell-head">8</div><div class="cell">Compliance</div><div class="cell">$9,500</div><div class="cell">$9,500</div><div class="cell">$14,200</div><div class="cell">$33,200</div><div class="cell neg">-1.1%</div>
-            <div class="cell cell-head">9</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
-            <div class="cell cell-head">10</div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
-        </div>
-        <div class="excel-hint">Double-click anywhere to return to the fun.</div>
-    </div>
-</body>
-
+    <div class="boss" id="boss" role="dialog" aria-modal="true" aria-label="Spreadsheet" tabindex="-1" hidden></div>
+    <script type="module" src="/src/hub/main.ts"></script>
+  </body>
 </html>
