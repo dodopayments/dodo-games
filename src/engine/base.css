@@ -1,0 +1,106 @@
+/* Colours, type and buttons shared by the games and the hub. */
+:root {
+  --lime: #c6fe1e;
+  --lime-deep: #a6e500;
+  --ink: #0d0d0d;
+  --ink-2: #1c1d22;
+  /* Dark controls sitting on the menu's own dark backdrop */
+  --ink-3: #2b2c34;
+  --paper: #f7f7f2;
+  --danger: #ff4757;
+  --warn: #ffb020;
+  --info: #4da3ff;
+  --good: #22c07a;
+  --font: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --edge: max(14px, env(safe-area-inset-left));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 26px 1px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink-chip, var(--ink));
+  color: var(--paper);
+  font: 800 1.0625rem / 1.1 var(--font);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--ease),
+    background 0.18s;
+}
+
+.button:hover {
+  background: #3a3b45;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  cursor: default;
+}
+
+.button--main {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.button--main:hover {
+  background: #d4ff52;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
