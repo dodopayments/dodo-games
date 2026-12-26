@@ -1,79 +1,55 @@
 # Contributing to Dodo Games
 
-Thank you for your interest in contributing to Dodo Games! This document provides guidelines and instructions for contributing.
+Bug fixes, new games and better versions of existing games are all welcome.
 
-## Getting Started
+1. Fork the repository and create a branch.
+2. Run `npm install`, then `npm run dev`.
+3. Make your change and look at it in the browser, on a phone-sized window too.
+4. Run `npm run check`. If you changed a game, also run `npm run game -- <slug>`.
+5. Open a pull request that says what changed. A screenshot or short clip helps.
 
-1. Fork the repository
-2. Clone your fork locally
-3. Create a new branch for your contribution
-4. Make your changes
-5. Test your changes locally
-6. Submit a pull request
+There is no preview site for pull requests. Reviewers run `npm run build && npm run preview`.
 
-## Development Setup
+## Adding a game
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/dodo-games.git
-   cd dodo-games
-   ```
+Add an entry to `src/manifest.ts` first. The hub card, page title, link preview, structured data and sitemap all come from it. Then pick one of two ways.
 
-2. Test locally:
-   - Navigate to any game directory
-   - Open `index.html` in your browser
-   - Test the game functionality
+### A 3D game on the shared engine
 
-3. Build for production:
-   ```bash
-   npm run build
-   ```
+`src/games/dodo-dash/` (real-time) and `src/games/token-match-dodo/` (turn-based) are good ones to copy from. You need:
 
-## Adding a New Game
+| File                           | Contents                                                                                      |
+| ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `<slug>/index.html`            | Copy `dodo-dash/index.html` and change the script path                                        |
+| `src/games/<slug>/sim.ts`      | The rules. Plain data in, events out. No DOM, no Three.js, no `Math.random`                   |
+| `src/games/<slug>/sim.test.ts` | Tests for scoring, difficulty, winning and losing                                             |
+| `src/games/<slug>/view.ts`     | The 3D scene                                                                                  |
+| `src/games/<slug>/main.ts`     | Calls `runGame` with the rules, the view, the menu text and the controls                      |
+| `tests/e2e/pilots/<slug>.ts`   | Plays your game with real key, mouse and touch input, so the shared browser tests can test it |
 
-1. Create a new directory in the root (e.g., `my-game/`)
-2. Add your game files:
-   - `index.html` - Main game HTML
-   - `script.js` - Game logic
-   - `style.css` - Game styling
-   - `assets/` - Images, sounds, etc. (optional)
-   - `README.md` - Game-specific documentation (optional)
+You also need an emblem for the hub's ring in `src/engine/models/props.ts` and a colour for its stand in `src/hub/ring.ts`. Finish with `npm run pictures -- <slug>` to take the card picture.
 
-3. Update the root `index.html` to include a link to your new game
+The engine takes care of pausing, the start and game-over screens, saving best scores, sound on and off, analytics, reduced motion and older browsers.
 
-4. Test locally before submitting
+### A self-contained HTML game
 
-5. Ensure your game:
-   - Is self-contained in its own directory
-   - Uses relative paths for assets
-   - Works in modern browsers
-   - Is themed appropriately for Dodo Payments
+Put the finished files in `public/<slug>/`, with an `index.html`. They are copied to the site unchanged, so the game must bring everything it needs: no files from other folders and nothing from a CDN. Set its title, description and link-preview tags in its own `index.html`. Add its emblem, stand colour and the two pictures `public/assets/images/<slug>.webp` (960x504, under 100 KB) and `public/assets/images/<slug>-og.jpg` (1200x630).
 
-## Code Style
+## What makes a good Dodo game
 
-- Keep code clean and readable
-- Use meaningful variable and function names
-- Add comments for complex logic
-- Follow existing code patterns in the repository
+- It is about payments, and it is funny about it.
+- You understand it within five seconds and want one more go after losing.
+- It works with a keyboard and with a thumb.
+- It runs at 60 frames a second on an ordinary laptop.
 
-## Submitting Changes
+## Please do not change
 
-1. Ensure your code is tested and working
-2. Run `npm run build` to verify the build process works
-3. Write a clear commit message describing your changes
-4. Push to your fork and create a pull request
-5. Provide a description of what you've added or changed
+These are already in use outside this repository:
 
-## Pull Request Process
+- a game's `slug` (its URL) and `gameName` (its name in analytics)
+- the names of saved values in the browser, because players would lose their scores
+- the order of API Wordle's word list, because it decides the daily word
 
-1. Update the README.md if you're adding a new game
-2. Ensure all games still work after your changes
-3. Wait for review and feedback
-4. Address any requested changes
+## Questions
 
-## Questions?
-
-If you have questions or need help, please open an issue in the repository.
-
-Thank you for contributing to Dodo Games!
-
+Open an issue, or ask on [Discord](https://discord.gg/bYqAp4ayYh).

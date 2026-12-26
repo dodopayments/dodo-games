@@ -1,78 +1,33 @@
-# Cloudflare Pages Deployment Checklist
+# Deployment
 
-## Quick Deploy Steps
+The site is static files on Cloudflare Pages, in the project `dodo-games`.
 
-### 1. Build the Project
+## Automatic
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `dist/` to production. Merging a pull request is a release. It needs two repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+Pull requests get checked by `.github/workflows/ci.yml` but not deployed. To try one before merging:
+
 ```bash
+npm ci
 npm run build
+npm run preview    # http://localhost:4173
 ```
 
-### 2. Deploy via Wrangler CLI
-
-**Note:** For CLI deployments, you don't need `wrangler.toml`. All configuration is done via command-line flags.
+## By hand
 
 ```bash
-npm run build
-npx wrangler pages deploy dist --project-name=dodo-games
-```
-
-Or use the deploy script:
-```bash
+npx wrangler login
 npm run deploy
 ```
 
-**Authentication:** Make sure you're logged in:
-```bash
-npx wrangler login
-```
+## Undoing a release
 
-### 3. Deploy via Cloudflare Dashboard
+In the Cloudflare dashboard, open **Workers & Pages**, then **dodo-games**, then **Deployments**. Pick the last good deployment and choose **Rollback**. Then revert the commit on `main`, or the next push will bring the problem back.
 
-1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com/)
-2. Navigate to **Workers & Pages** → **Create application** → **Pages** → **Connect to Git**
-3. Connect your Git repository
-4. Configure build settings:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Root directory:** `/` (leave empty)
-   - **Deploy command:** `npx wrangler pages deploy dist --project-name=dodo-games` (if required)
-   - **Note:** Cloudflare Pages automatically provides the `CLOUDFLARE_API_TOKEN` environment variable, so wrangler will authenticate automatically
-   - **Version command:** Leave this EMPTY (not needed for static sites)
-   - **Important:** Make sure you have an API token configured in your Cloudflare Pages project settings (Settings → API tokens)
-5. Click **Save and Deploy**
+## Good to know
 
-### 4. Set Up Custom Domain
-
-1. In your Pages project, go to **Custom domains**
-2. Click **Set up a custom domain**
-3. Enter: `games.dodopayments.com`
-4. Add DNS record:
-   - **Type:** CNAME
-   - **Name:** `games`
-   - **Target:** Your Pages domain (shown in Cloudflare)
-   - **Proxy:** Enabled (orange cloud)
-
-### 5. Verify Deployment
-
-- Landing page: `https://games.dodopayments.com/`
-- Flappy Dodo: `https://games.dodopayments.com/flappy-dodo`
-
-## Troubleshooting
-
-- **Authentication error [code: 10000]:** 
-  - This error occurs when Cloudflare Pages tries to use Wrangler but can't authenticate
-  - **Solution:** 
-    1. **Check API Token:** Go to your Cloudflare Pages project → Settings → API tokens
-    2. Make sure there's a valid API token configured (Cloudflare should create one automatically when you connect Git)
-    3. If no token exists, you may need to regenerate it or check your project settings
-    4. The deploy command should be: `npx wrangler pages deploy dist --project-name=dodo-games`
-    5. Cloudflare Pages will automatically use the API token from project settings - you don't need to set it manually
-- **Not deploying dist folder automatically:**
-  - If you have a "Deploy command" set, Cloudflare Pages uses that command instead of auto-deploying
-  - **Solution:** Use `npx wrangler pages deploy dist --project-name=dodo-games` as the deploy command
-  - Make sure the API token is configured in your project settings
-  - The build output directory (`dist`) setting is still important for reference, but the deploy command handles the actual deployment
-- **404 errors:** Make sure build output directory is set to `dist`
-- **Assets not loading:** Verify asset paths are relative (e.g., `assets/image.svg`)
-- **Build fails:** Check that `npm run build` works locally first
-
+- Files under `/build/` have a hash in their name and are cached for a year (`public/_headers`). Files under `/assets/` keep their names because other sites link to them, so they are not.
+- Unknown addresses show `404.html` with status 404.
+- The build needs Node 22.18 or newer. The workflow uses Node 24.
+- `games.dodopayments.com` is a proxied CNAME to the Pages project, set under **Custom domains**.
