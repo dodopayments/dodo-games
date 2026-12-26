@@ -1,30 +1,40 @@
 {
   "name": "dodo-games",
-  "version": "1.0.0",
-  "description": "Collection of Dodo games for Cloudflare Pages",
-  "scripts": {
-    "build": "node build.js",
-    "preview": "npx wrangler pages dev dist",
-    "deploy": "npm run build && npx wrangler pages deploy dist --project-name=dodo-games",
-    "serve:dist": "serve dist -l 4173",
-    "test:games": "playwright test tests/games",
-    "test:home": "playwright test tests/home",
-    "test:all": "playwright test"
-  },
-  "keywords": [
-    "games",
-    "cloudflare-pages"
-  ],
-  "author": "",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Free 3D arcade games by Dodo Payments",
   "license": "GPL-3.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "wrangler pages dev dist --port 4173",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=dodo-games",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && node scripts/budget.ts",
+    "game": "node scripts/game.ts",
+    "pictures": "node scripts/pictures.ts"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
   "devDependencies": {
-    "@playwright/test": "^1.49.1",
-    "clean-css": "^5.3.3",
-    "fs-extra": "^11.3.2",
-    "glob": "^13.0.0",
-    "lighthouse": "^12.2.1",
-    "serve": "^14.2.4",
-    "sharp": "^0.33.5",
-    "terser": "^5.44.1"
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/three": "0.188.0",
+    "lighthouse": "13.9.1",
+    "sharp": "0.35.6",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
   }
 }
