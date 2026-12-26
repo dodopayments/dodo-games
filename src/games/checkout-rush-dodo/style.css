@@ -1,0 +1,153 @@
+/* The combo tag comes and goes, so it shares a row: a HUD that changes height would move the camera. */
+.game .hud__middle {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.game .stats {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+/* The payment buttons are the whole keyboard of this game: one even row under the counter. */
+.game .controls {
+  justify-content: center;
+}
+
+.game .controls__group {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  width: min(640px, 100%);
+}
+
+.game .pad {
+  position: relative;
+  align-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 78px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s var(--ease),
+    filter 0.12s;
+}
+
+.game .pad .icon {
+  width: 34px;
+  height: 34px;
+}
+
+/* News goes over the counter, where it cannot hide what a customer is holding up. */
+.game .banner {
+  top: auto;
+  bottom: calc(var(--controls-height, 0px) + 18px);
+  z-index: 7;
+}
+
+/* A button never changes colour, because its colour is the answer. */
+.game .pad.is-down {
+  background: var(--pad);
+  filter: brightness(1.18);
+  transform: scale(0.94);
+}
+
+.game .pad.is-new {
+  animation: rail-in 0.7s var(--ease);
+}
+
+@keyframes rail-in {
+  0% {
+    opacity: 0;
+    transform: translateY(80px) scale(0.5);
+  }
+
+  45% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1.12);
+  }
+}
+
+@media (pointer: fine) {
+  .game .pad::after {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--paper);
+    content: attr(data-key);
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .game .hud {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+
+  .game .hud__middle {
+    display: contents;
+  }
+
+  .game .stats {
+    grid-area: 1 / 2;
+  }
+
+  .game .hud__side:last-child {
+    grid-area: 1 / 3;
+  }
+
+  .game .meters {
+    grid-area: 2 / 1 / 3 / 4;
+    flex-wrap: nowrap;
+    gap: 6px;
+    justify-self: start;
+  }
+
+  .game .badge {
+    grid-area: 2 / 1 / 3 / 4;
+    justify-self: end;
+  }
+
+  .game .meter {
+    width: 122px;
+    min-width: 0;
+  }
+}
+
+/* The shift's name must stay on one line on the narrowest phones too. */
+.game .stat dd {
+  white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+  .game .stat {
+    padding-inline: 8px;
+  }
+
+  .game .stat dd {
+    font-size: 0.9375rem;
+  }
+
+  .game .meter {
+    width: 112px;
+    padding-inline: 7px;
+    font-size: 0.625rem;
+  }
+
+  .game .badge {
+    padding-inline: 10px;
+  }
+}
