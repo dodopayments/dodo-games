@@ -1,0 +1,36 @@
+/* The four direction buttons form a cross under the garden. */
+.game .controls {
+  justify-content: center;
+}
+
+.game .controls__group {
+  display: grid;
+  grid-template-columns: repeat(3, 66px);
+}
+
+.game .pad[data-code="ArrowUp"] {
+  grid-area: 1 / 2;
+}
+
+.game .pad[data-code="ArrowLeft"] {
+  grid-area: 2 / 1;
+}
+
+.game .pad[data-code="ArrowDown"] {
+  grid-area: 2 / 2;
+}
+
+.game .pad[data-code="ArrowRight"] {
+  grid-area: 2 / 3;
+}
+
+/* "Transaction" is one long word and has to fit the panel. */
+.game #start .menu__title {
+  font-size: clamp(2.5rem, 6.6vw, 5.1rem);
+}
+
+@media (max-width: 720px) {
+  .game #start .menu__title {
+    font-size: clamp(2.5rem, 14.5vw, 4.25rem);
+  }
+}
