@@ -1,0 +1,36 @@
+/* The tag hangs off the stats without taking up room, or the well would move whenever a combo starts or ends. */
+.game .hud__middle {
+  position: relative;
+}
+
+.game .badge {
+  position: absolute;
+  top: calc(100% - 6px);
+  white-space: nowrap;
+}
+
+@media (min-width: 721px) {
+  .game .badge {
+    top: 7px;
+    left: calc(100% + 10px);
+  }
+}
+
+/* Six buttons share one row on the narrowest phones. */
+.game .controls,
+.game .controls__group {
+  gap: 6px;
+}
+
+.game .controls__group {
+  flex: 1;
+  max-width: 250px;
+}
+
+.game .pad {
+  flex: 1;
+  min-width: 44px;
+  height: 58px;
+  padding: 0;
+  border-radius: 16px;
+}
