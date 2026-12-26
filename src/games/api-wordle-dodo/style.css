@@ -1,0 +1,243 @@
+/* Options and keyboard. On wide screens the options sit beside the keyboard, so the board keeps the height. */
+.game .controls.writing {
+  --key-height: clamp(42px, 6.5vh, 56px);
+  display: grid;
+  grid-template: "modes tools" "keyboard keyboard" / 1fr auto;
+  gap: 6px;
+  align-items: end;
+  justify-content: stretch;
+  padding: 0 5px max(8px, env(safe-area-inset-bottom));
+}
+
+.options {
+  display: flex;
+  grid-area: modes;
+  gap: 6px;
+  padding-inline: 5px;
+}
+
+.options--right {
+  grid-area: tools;
+}
+
+.option {
+  min-height: 40px;
+  padding: 0 14px 1px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+  font: 800 0.9375rem / 1 var(--font);
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--ease),
+    background 0.16s;
+}
+
+.option:hover {
+  background: #3a3b45;
+}
+
+.option:active {
+  transform: scale(0.96);
+}
+
+.option[aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.keyboard {
+  display: grid;
+  grid-area: keyboard;
+}
+
+.keyboard__row {
+  display: flex;
+  justify-content: center;
+}
+
+/* The button fills its whole cell, so a tap between two caps still lands on one of them. */
+.key {
+  flex: 0 1 52px;
+  min-width: 0;
+  height: var(--key-height);
+  padding: 2.5px 2px;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  font: 800 1.125rem / 1 var(--font);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.key--wide {
+  flex: 0 1.5 80px;
+  font-size: 0.8125rem;
+}
+
+.key--erase {
+  font-size: 1.25rem;
+}
+
+.key span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 9px;
+  background: #fffdf4;
+  box-shadow: inset 0 -3px 0 #dccba6;
+  color: var(--ink);
+}
+
+.key:hover span {
+  background: #fff3cf;
+}
+
+.key:active span,
+.key.is-hit span {
+  animation: key-dip 0.16s var(--ease);
+}
+
+@keyframes key-dip {
+  40% {
+    transform: translateY(3px) scale(0.95);
+  }
+}
+
+.key[data-mark="correct"] span {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+
+.key[data-mark="present"] span {
+  background: #ffae1a;
+  box-shadow: inset 0 -5px 0 #a35f00;
+}
+
+.key[data-mark="absent"] span {
+  background: #6b6560;
+  box-shadow: none;
+  color: #d8d2c8;
+}
+
+/* The statistics open over a running round, and the keys would show through the panel. */
+.game:has(.menu) .controls.writing > * {
+  visibility: hidden;
+}
+
+/* A win clears the keyboard away, and the cheer takes its place. */
+.game .banner {
+  top: auto;
+  bottom: clamp(48px, 9vh, 96px);
+}
+
+/* The word, its meaning and the wins by number of guesses */
+.game #over .menu__body {
+  white-space: pre-line;
+}
+
+.wins {
+  display: grid;
+  gap: 5px;
+  width: min(340px, 100%);
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.wins li {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.wins span {
+  min-width: 28px;
+  width: calc(28px + (100% - 28px) * var(--share));
+  padding: 3px 9px 4px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: right;
+}
+
+.wins .is-latest span {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+@media (min-width: 900px) {
+  .game .controls.writing {
+    grid-template: "modes keyboard tools" / 1fr minmax(0, 560px) 1fr;
+    gap: 14px;
+    padding-bottom: 14px;
+  }
+
+  .options {
+    justify-content: flex-end;
+  }
+
+  .options--right {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  /* The board shares the screen with the panel, so the panel stays low. */
+  .game .menu {
+    padding-top: 40px;
+    padding-bottom: 18px;
+  }
+
+  .game .menu__eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .game .menu__title {
+    font-size: clamp(1.75rem, 8.4vw, 2.5rem);
+  }
+
+  .game .menu__score {
+    margin-top: 6px;
+    font-size: 2.75rem;
+  }
+
+  .game .menu__body {
+    margin-top: 8px;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .game .menu__facts {
+    gap: 6px 12px;
+    margin-top: 10px;
+    font-size: 0.875rem;
+  }
+
+  .game .menu__facts dt {
+    font-size: inherit;
+  }
+
+  .wins {
+    margin-top: 12px;
+  }
+
+  .wins span {
+    padding-block: 1px 2px;
+  }
+
+  .game .menu__actions {
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .game .menu .button {
+    min-height: 48px;
+    padding-inline: 18px;
+  }
+}
