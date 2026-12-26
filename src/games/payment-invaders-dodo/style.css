@@ -1,0 +1,126 @@
+/* The ranks start right under the HUD, so everything sits in one row on wide screens. The boss bar, always the last
+   meter, gets a row of its own. */
+.game .hud__middle {
+  flex: 1;
+  flex-flow: row wrap;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.game .meters {
+  display: contents;
+}
+
+.game .meter {
+  align-content: center;
+  height: 44px;
+}
+
+.game .meter:last-child {
+  --side: calc((100% - min(460px, 100%)) / 2);
+  order: 1;
+  width: min(460px, 100%);
+  height: auto;
+  margin-inline: var(--side);
+}
+
+/* Between the ranks and the ship, where nothing stands yet when a wave begins. */
+.game .banner {
+  top: 47%;
+}
+
+/* Beside the far end of the field, where neither the ranks nor the ship ever are. */
+@media (min-width: 721px) {
+  .game .toasts {
+    top: 72px;
+    bottom: auto;
+    left: 14px;
+    justify-items: start;
+    max-width: 176px;
+    transform: none;
+  }
+}
+
+.game .pad[data-code="Space"] {
+  min-width: 92px;
+}
+
+/* Fire is lime already, so the colour alone would not show that it is held. */
+.game .pad.is-down {
+  transform: scale(0.93);
+}
+
+.game .pad.is-empty {
+  opacity: 0.5;
+}
+
+@media (max-width: 720px) {
+  .game .hud {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+  }
+
+  .game .hud__middle {
+    display: contents;
+  }
+
+  .game .stats {
+    grid-area: 1 / 2;
+    justify-self: center;
+  }
+
+  .game .hud__side:last-child {
+    grid-area: 1 / 3;
+  }
+
+  .game .meters {
+    display: grid;
+    grid-area: 2 / 1 / 3 / -1;
+    grid-template-columns: auto 1fr 1fr;
+    gap: 6px;
+  }
+
+  .game .lives {
+    gap: 1px;
+    padding: 4px 8px;
+  }
+
+  .game .lives .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .game .meter {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 4px 10px 6px;
+  }
+
+  .game .meter:last-child {
+    grid-column: 1 / -1;
+    width: auto;
+    margin: 0;
+  }
+
+  /* In the sky under the HUD. At the bottom it would cover the ship on short phones. */
+  .game .toasts {
+    top: 106px;
+    bottom: auto;
+  }
+
+  .game .hud:has(.meter:last-child:not([hidden])) ~ .toasts {
+    top: 148px;
+  }
+
+  .game .toast {
+    padding: 6px 12px 7px;
+    font-size: 0.8125rem;
+  }
+
+  /* "compromised" has to fit on one line. */
+  .game .menu__title--small {
+    font-size: min(12vw, 4.25rem);
+  }
+}
