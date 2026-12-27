@@ -234,6 +234,15 @@ describe('Payment Invaders enemies', () => {
     expect(count(run(state, 5), 'breach')).toBe(1);
     expect(state.phase).toBe('over');
   });
+
+  it('ends the run once when the last life goes on the step an invader reaches the line', () => {
+    const { state } = duel('bug', { y: SHIP.y - ENEMIES.bug.h });
+    state.lives = 1;
+    shot(state, { y: SHIP.y });
+    const events = run(state, 5);
+    expect(count(events, 'hurt') + count(events, 'breach')).toBe(1);
+    expect(state.phase).toBe('over');
+  });
 });
 
 describe('Payment Invaders waves', () => {
