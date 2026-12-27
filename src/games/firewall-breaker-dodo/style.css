@@ -1,0 +1,24 @@
+/* A phone held sideways: the HUD in one row leaves the height to the court. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .hud__middle {
+    flex-direction: row;
+  }
+
+  .game .lives {
+    min-height: 44px;
+  }
+
+  /* Above the medals of a breached layer. */
+  .game .banner {
+    top: 64px;
+  }
+
+  .game .banner strong {
+    font-size: 1.75rem;
+    -webkit-text-stroke-width: 7px;
+  }
+
+  .game .banner span {
+    margin-top: 4px;
+  }
+}
