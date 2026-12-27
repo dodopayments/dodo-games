@@ -27,21 +27,26 @@ const CHUNK = 120;
 const ROCKS = 54;
 const DUST = 46;
 
-/** Smooth random hills between 0 and 1, repeating every `period` cells sideways. */
+/** Smooth random hills between 0 and 1, repeating every `period` cells sideways and half as many cells tall. */
 function noise(seed: number, period: number) {
-  const cell = (x: number, y: number) => {
-    let n = Math.imul((((x % period) + period) % period) + seed * 57, 374761393) + Math.imul(y, 668265263);
+  // Every pixel of a picture needs hundreds of these, so they are worked out once.
+  const cells = Float32Array.from({ length: period * (Math.ceil(period / 2) + 2) }, (_, i) => {
+    let n = Math.imul((i % period) + seed * 57, 374761393) + Math.imul(Math.floor(i / period), 668265263);
     n = Math.imul(n ^ (n >>> 13), 1274126177);
     return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-  };
+  });
+  const cell = (i: number) => cells[i] ?? 0;
   return (x: number, y: number) => {
     const ix = Math.floor(x);
     const iy = Math.floor(y);
+    const left = ix % period;
+    const right = (ix + 1) % period;
+    const row = iy * period;
     const fx = smoothstep(0, 1, x - ix);
     const fy = smoothstep(0, 1, y - iy);
     return lerp(
-      lerp(cell(ix, iy), cell(ix + 1, iy), fx),
-      lerp(cell(ix, iy + 1), cell(ix + 1, iy + 1), fx),
+      lerp(cell(row + left), cell(row + right), fx),
+      lerp(cell(row + period + left), cell(row + period + right), fx),
       fy,
     );
   };
@@ -84,7 +89,10 @@ const painted = (
     const out: Rgb = [0, 0, 0];
     for (let i = 0; i < width * height; i++) {
       paint((i % width) / width, Math.floor(i / width) / height, out);
-      image.data.set([out[0], out[1], out[2], 255], i * 4);
+      image.data[i * 4] = out[0];
+      image.data[i * 4 + 1] = out[1];
+      image.data[i * 4 + 2] = out[2];
+      image.data[i * 4 + 3] = 255;
     }
     ctx.putImageData(image, 0, 0);
   });
@@ -101,7 +109,8 @@ function nebula(): CanvasTexture {
   const a = clouds(3, 3);
   const b = clouds(29, 4);
   const c = clouds(71, 5);
-  return painted('hero-nebula', 640, 320, (u, v, out) => {
+  // Small, because it is all soft shapes and every pixel is slow.
+  return painted('hero-nebula', 320, 160, (u, v, out) => {
     out[0] = top[0];
     out[1] = top[1];
     out[2] = top[2];
@@ -268,10 +277,11 @@ export function createSpace(parent: Object3D) {
     return stretch;
   });
 
+  // Dark and deep in the haze, so that no loose rock can be taken for something that flies at the ship.
   const kinds = [1, 2, 3].map((seed) => {
     const mesh = new InstancedMesh(
       boulder(seed, 1, 0.24),
-      clay(['#5E609C', '#545891', '#6A689F'][seed - 1] ?? '#5E609C', { rough: 0.95, flat: true }),
+      clay('#343C78', { rough: 1, flat: true }),
       ROCKS / 3,
     );
     mesh.frustumCulled = false;
@@ -279,12 +289,12 @@ export function createSpace(parent: Object3D) {
     return mesh;
   });
   const rocks: Rock[] = Array.from({ length: ROCKS }, () => {
-    const z = range(rng, -62, -24);
+    const z = range(rng, -72, -46);
     return {
       x: range(rng, 0, CHUNK),
       y: range(rng, 0, 1),
       z,
-      size: range(rng, 0.35, 1.3),
+      size: range(rng, 0.6, 2),
       spin: range(rng, 0.15, 0.7),
       drift: range(rng, -0.35, 0.35),
       axis: new Vector3(range(rng, -1, 1), range(rng, -1, 1), range(rng, -1, 1)).normalize(),

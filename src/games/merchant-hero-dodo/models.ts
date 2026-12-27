@@ -282,7 +282,7 @@ function phantomParts() {
 }
 
 function droneParts() {
-  const shell = clay('#FFC22E', { rough: 0.4 });
+  const shell = clay('#FFC22E', { rough: 0.4, glow: '#FF9A1E', glowStrength: 0.45 });
   const dark = clay('#2A2C36', { rough: 0.4 });
   const eye = clay('#FF5A4D', { glow: '#FF3B2E', glowStrength: 1.8 });
   const body = new Group();

@@ -12,7 +12,10 @@
 }
 
 .game .meter {
+  flex: 1 1 58px;
   align-content: center;
+  min-width: 0;
+  max-width: 128px;
   height: 44px;
 }
 
@@ -23,15 +26,24 @@
 
 .game .meter:nth-child(3) {
   --side: calc((100% - min(460px, 100%)) / 2);
+  flex: none;
   order: 1;
   width: min(460px, 100%);
+  max-width: none;
   height: auto;
   margin-inline: var(--side);
 }
 
-/* The upgrade cards reach down to where the pads are. */
-.game:has(#upgrade) .pad {
+/* The upgrade cards reach down to where the pads are, and the game is already waiting. */
+.game:has(#upgrade) :is(.pad, #pause) {
   visibility: hidden;
+}
+
+/* The wave's name is on its banner and, for bosses, on the boss bar. */
+@media (max-width: 800px) {
+  .game .stat:has(#wave-name) {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {
@@ -54,11 +66,6 @@
     grid-area: 1 / 3;
   }
 
-  /* The wave's name is on its banner and, for bosses, on the boss bar. */
-  .game .stat:has(#wave-name) {
-    display: none;
-  }
-
   .game .meters {
     display: grid;
     grid-area: 2 / 1 / 3 / -1;
@@ -66,21 +73,24 @@
     gap: 6px;
   }
 
+  .game .meters:has(+ .badge:not(:empty)) {
+    grid-template-columns: 1fr 1fr 92px;
+  }
+
   .game .meter {
     width: auto;
+    max-width: none;
     height: auto;
     padding: 4px 10px 6px;
   }
 
-  /* Outside the first column, which would grow with it and push the stats under the pause button. */
+  /* Next to the bars. A row of its own would resize the whole picture whenever a combo starts or ends. */
   .game .badge {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-
-  /* On the smallest phones the upgrade panel reaches up to it. */
-  .game:has(#upgrade) .badge {
-    visibility: hidden;
+    grid-area: 2 / 1 / 3 / -1;
+    place-self: start end;
+    width: 92px;
+    height: 36px;
+    padding-inline: 0;
   }
 
   /* The level next to the name only, so the cards stay low enough to leave the HUD in view. */
@@ -92,11 +102,6 @@
     grid-column: 2 / -1;
   }
 
-  /* "overwhelmed" has to fit on one line. */
-  .game .menu__title--small {
-    font-size: min(12.5vw, 4.25rem);
-  }
-
   .game .meter:nth-child(3) {
     grid-column: 1 / -1;
     width: auto;
@@ -104,9 +109,48 @@
   }
 }
 
+/* "overwhelmed" has to fit on one line. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .game .menu__title--small {
+    font-size: min(12.5vw, 4.25rem);
+  }
+}
+
 /* No room for the three kinds of enemies next to the ship on the menu. */
 @media (max-width: 720px) and (max-height: 700px) {
   .game #start .menu__facts div:nth-last-child(-n + 3) {
     display: none;
+  }
+}
+
+/* A phone on its side: the wave's name goes under the boss bar, and the upgrade cards need the whole height. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .banner {
+    top: 112px;
+  }
+
+  .game .banner strong {
+    font-size: 1.75rem;
+  }
+
+  .game .banner span {
+    margin-top: 4px;
+    padding-block: 2px 3px;
+    font-size: 0.875rem;
+  }
+
+  .game #upgrade {
+    width: min(760px, 100%);
+  }
+
+  .game #upgrade .menu__body,
+  .game:has(#upgrade) .hud__middle > * {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) and (max-height: 560px) and (orientation: landscape) {
+  .game .banner {
+    top: 148px;
   }
 }
