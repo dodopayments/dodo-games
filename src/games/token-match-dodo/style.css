@@ -1,0 +1,51 @@
+/* The combo tag comes and goes, so it takes no room of its own: a HUD that changes height would move the camera. */
+.game .hud__middle {
+  position: relative;
+}
+
+.game .badge {
+  position: absolute;
+  top: 7px;
+  right: calc(100% + 8px);
+  white-space: nowrap;
+}
+
+/* No room beside the stats on a phone held upright. The corner across from the Peek button is free. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .game .badge {
+    position: fixed;
+    top: auto;
+    right: var(--edge);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 16px);
+  }
+
+  .game:has(.menu) .badge {
+    display: none;
+  }
+}
+
+/* Four-digit scores must not push the stats into the buttons on the narrowest phones. */
+@media (max-width: 380px) {
+  .game .stat {
+    padding-inline: 8px;
+  }
+}
+
+/* A phone on its side has little height to spare, so the Peek button stands beside the board, not in a row below. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .hud__middle {
+    margin-right: auto;
+  }
+
+  .game .badge {
+    right: auto;
+    left: calc(100% + 8px);
+  }
+
+  .game .controls.controls--always {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    justify-content: flex-start;
+    height: 0;
+    padding-bottom: 0;
+  }
+}
