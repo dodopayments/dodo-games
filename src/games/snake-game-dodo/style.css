@@ -34,3 +34,26 @@
     font-size: clamp(2.5rem, 14.5vw, 4.25rem);
   }
 }
+
+/* On a phone held sideways the arrows and the badge stand beside the grid, which needs all of the height. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .controls {
+    justify-content: flex-end;
+    height: 0;
+  }
+
+  .game .hud__middle {
+    position: relative;
+  }
+
+  .game .badge {
+    position: absolute;
+    top: 6px;
+    left: calc(100% + 10px);
+    white-space: nowrap;
+  }
+
+  .game #start .menu__title {
+    font-size: 2.125rem;
+  }
+}

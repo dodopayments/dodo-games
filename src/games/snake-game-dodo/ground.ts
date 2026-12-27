@@ -111,7 +111,7 @@ interface Hole extends Group {
 
 export function createGround() {
   const group = new Group();
-  const tiles = new InstancedMesh(roundedBox(0.99, DEEP, 0.99, 0.05, 2), turf(), grid * grid);
+  const tiles = new InstancedMesh(roundedBox(0.99, DEEP, 0.99, 0.05, 1), turf(), grid * grid);
   tiles.instanceMatrix.setUsage(DynamicDrawUsage);
   tiles.castShadow = tiles.receiveShadow = true;
   tiles.frustumCulled = false;
@@ -174,7 +174,8 @@ export function createGround() {
     if (state.phase === 'play') for (const link of state.links) heavy[cellIndex(link)] = 1;
     const progress = state.timer / stepMs(state.level);
     for (const hole of state.voids) {
-      doomed[cellIndex(hole)] = 1;
+      // The block keeps its warning colour while it falls, or it would flash green on the way down.
+      doomed[cellIndex(hole)] = warning[cellIndex(hole)] = 1;
       const next = nextMove(state, hole);
       if (next) warning[cellIndex(next)] = clamp(1 - (hole.wait - progress) / RULES.voidEvery, 0, 1);
     }
