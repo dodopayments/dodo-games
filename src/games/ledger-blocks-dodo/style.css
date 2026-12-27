@@ -34,3 +34,18 @@
   padding: 0;
   border-radius: 16px;
 }
+
+/* A seven-figure score would push the stats under the buttons beside them. */
+@media (max-width: 400px) {
+  .game .stat {
+    min-width: 0;
+    padding: 4px 6px 5px;
+  }
+}
+
+/* On a small phone held sideways wider buttons would cover the outer columns. */
+@media (max-height: 380px) and (orientation: landscape) {
+  .game .controls__group {
+    max-width: 226px;
+  }
+}

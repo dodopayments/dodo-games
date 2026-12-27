@@ -161,6 +161,8 @@ void startGame<State, Controls, BlockEvent>({
       }
       return state;
     };
+    /** Working it out keeps a phone busy for a while, and the menu asks twice while the page loads. */
+    let opening: State | null = null;
     const at = new Vector3();
     let clicked = 0;
     /** A held key moves a piece faster than separate clicks can be heard. */
@@ -218,7 +220,11 @@ void startGame<State, Controls, BlockEvent>({
         ],
         touch: 'Drag to move, tap to rotate, swipe down to drop.',
       }),
-      create: (seed) => (ctx.phase === 'menu' ? underWay(seed) : createState(seed)),
+      create(seed) {
+        if (ctx.phase !== 'menu') return createState(seed);
+        opening ??= underWay(seed);
+        return structuredClone(opening);
+      },
       read: () => ({
         presses: presses.take(),
         left: input.down(LEFT),
@@ -291,8 +297,10 @@ void startGame<State, Controls, BlockEvent>({
             break;
           case 'level': {
             const color = accentOf(event.level);
+            // In the half of the well without the cleared rows, whose points and stamp it would cover.
+            const high = state.rows.some((row) => row < ROWS / 2);
             audio.play('powerup', { delay: 0.2 });
-            fx.text(at.set(0, 15, 1), `Level ${event.level}`, { color, size: 40 });
+            fx.text(at.set(0, high ? 5 : 15, 1), `Level ${event.level}`, { color, size: 40 });
             fx.burst(at.set(0, -0.5, 1.4), {
               count: 24,
               color: [color, '#FFFFFF'],

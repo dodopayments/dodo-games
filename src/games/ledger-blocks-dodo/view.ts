@@ -85,6 +85,7 @@ export function createView(ctx: GameContext) {
   function reset(): void {
     for (const rest of rests) rest.lift = rest.speed = rest.squash = rest.recoil = 0;
     slips.reset();
+    room.react('idle', 0);
     shown.id = -1;
     overFor = 0;
     thump.at = thump.speed = 0;
