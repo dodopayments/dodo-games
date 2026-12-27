@@ -41,5 +41,9 @@ export default defineConfig({
       },
     },
   },
-  test: { include: ['src/**/*.test.ts', 'build/**/*.test.ts'] },
+  test: {
+    include: ['src/**/*.test.ts', 'build/**/*.test.ts'],
+    // Many tests play whole runs, which takes a busy CI machine several times longer than a laptop.
+    testTimeout: 60_000,
+  },
 });
