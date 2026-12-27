@@ -26,7 +26,7 @@ export class Coins extends Group {
   private readonly placed = new Matrix4();
   private readonly size = new Vector3();
   /** Seconds since each coin was picked up. */
-  private gone: number[] = [];
+  private readonly gone: number[] = [];
 
   constructor() {
     super();
@@ -51,10 +51,6 @@ export class Coins extends Group {
     }
   }
 
-  reset(): void {
-    this.gone = [];
-  }
-
   show(coins: readonly Point[], taken: boolean[], { x, half, time }: Sight, dt: number): void {
     let count = 0;
     for (const [i, [cx, cy]] of coins.entries()) {
@@ -67,7 +63,7 @@ export class Coins extends Group {
         if (since > 0.22) continue;
         size = 1 - since / 0.22;
         lift = since * 4;
-      }
+      } else this.gone[i] = 0;
       this.placed.makeRotationY(time * 2.8 - cx * 0.35).scale(this.size.setScalar(size));
       this.placed.setPosition(cx, cy + lift + Math.sin(time * 3 + cx * 0.6) * 0.05, 0);
       for (const mesh of this.parts) mesh.setMatrixAt(count, this.placed);

@@ -552,6 +552,8 @@ function touchDanger(state: State, level: Level, events: SuperEvent[]): boolean 
     lose(state, 'fall', events);
     return true;
   }
+  // Read once, because the first bop already sends the dodo up again.
+  const falling = dodo.vy < 0 && !dodo.grounded;
   let hit = false;
   for (const foe of state.foes) {
     const { half, h } = FOE_SIZE[foe.kind];
@@ -561,7 +563,7 @@ function touchDanger(state: State, level: Level, events: SuperEvent[]): boolean 
       knock(state, foe, false, events);
       continue;
     }
-    if (foe.kind !== 'parcel' && dodo.vy < 0 && !dodo.grounded && dodo.y > foe.y + h * 0.3) {
+    if (foe.kind !== 'parcel' && falling && dodo.y > foe.y + h * 0.3) {
       knock(state, foe, true, events);
       Object.assign(dodo, { vy: RULES.bop, thrown: true, glide: RULES.glide, gliding: false });
       continue;

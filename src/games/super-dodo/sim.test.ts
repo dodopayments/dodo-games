@@ -193,6 +193,19 @@ describe('danger', () => {
     expect(state.score).toBe(RULES.points.foe * 3);
   });
 
+  it('bops two at once when it comes down on both', () => {
+    const state = calm();
+    const [left, right] = state.foes.filter(({ kind }) => kind === 'bot').slice(-2);
+    if (!left || !right) throw new Error('The street has no pair of bots');
+    // The step in which the ends of their patrols are closest.
+    Object.assign(left, { out: false, phase: 0.5 });
+    Object.assign(right, { out: false, phase: 0 });
+    place(state, 269.1, left.y + 0.8, false);
+    state.dodo.vy = -5;
+    expect(types(step(state, IDLE))).toEqual(['knock', 'knock']);
+    expect(state).toMatchObject({ score: RULES.points.foe * 3, lives: RULES.lives });
+  });
+
   it('cannot bop a chargeback', () => {
     const state = calm();
     meet(state, 'parcel', 0.9);
@@ -422,7 +435,7 @@ const solid = (level: Level, x: number, y: number) =>
   level.blocks.some((b) => x > b.x && x < b.x + b.w && y < b.y && y > (b.h === undefined ? -99 : b.y - b.h));
 
 describe.each(LEVELS.map((level, index) => [level.id, level, index] as const))('%s', (_id, level, index) => {
-  it('can be finished without losing a life', { timeout: 60_000 }, () => {
+  it('can be finished without losing a life', () => {
     const state = createState(7, index);
     const play = createAutoplay();
     while (state.phase === 'run') step(state, play(state));
@@ -435,7 +448,7 @@ describe.each(LEVELS.map((level, index) => [level.id, level, index] as const))('
     for (const [x, y] of things) expect(solid(level, x, y), `${x}, ${y}`).toBe(false);
   });
 
-  it('has nothing that is out of reach', { timeout: 60_000 }, () => {
+  it('has nothing that is out of reach', () => {
     const { taken, receipts } = explore(index);
     expect(level.coins.filter((_, i) => !taken[i])).toEqual([]);
     expect(level.receipts.filter((_, i) => !receipts[i])).toEqual([]);
