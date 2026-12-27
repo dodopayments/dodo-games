@@ -1,3 +1,4 @@
+import './style.css';
 import { Vector3 } from 'three/webgpu';
 import { fieldFor } from '../../engine/field.ts';
 import { startGame } from '../../engine/runtime.ts';
@@ -22,6 +23,9 @@ import { createView } from './view.ts';
 
 /** Steps between the last bot falling and the shop opening, so the cleared plate can be enjoyed. */
 const SHOP_DELAY = 66;
+
+/** For credits from 10,000 up, which written out push the numbers into the buttons on a narrow phone. */
+const short = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 });
 
 const OFFERS: (Pick<Offer, 'title' | 'text' | 'icon' | 'color'> & { id: Purchase })[] = [
   {
@@ -281,13 +285,13 @@ void startGame<State, Command[], DefenseEvent>({
         view.render(prev, curr, alpha, dt);
         if (ctx.phase !== 'playing' || curr.tick < shopAt) return;
         shopAt = Infinity;
-        view.layout(curr);
         openShop(curr);
+        view.layout(curr);
       },
       targets: view.targets,
       hud(current) {
         blocked.set(current.score);
-        credits.set(current.credits);
+        credits.set(current.credits < 10_000 ? current.credits : short.format(current.credits));
         wave.set(current.wave);
         best.set(Math.max(ctx.best, current.score));
         integrity.name(`Core ${current.health}%`);
@@ -362,9 +366,10 @@ void startGame<State, Command[], DefenseEvent>({
             analytics.wave(event.wave);
             audio.play('combo', { pitch: threat() });
             audio.setIntensity(0.3);
-            fx.text(view.overCore(0.8), `Wave ${event.wave} cleared +${event.bonus}`, {
+            fx.text(view.overCore(1.8), `Wave ${event.wave} cleared +${event.bonus}`, {
               color: '#C6FE1E',
-              size: 32,
+              // The whole line has to fit a 360 px phone.
+              size: Math.min(32, ctx.stage.viewport.width / 14),
             });
             shell.announce(`Wave ${event.wave} cleared. ${current.credits} credits`);
             shopAt = current.tick + SHOP_DELAY;

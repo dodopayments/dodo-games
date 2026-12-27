@@ -14,7 +14,7 @@ import {
   roundedBox,
   sphere,
 } from '../../engine/models/shapes.ts';
-import { BOTS, type BotKind, UNIT } from './sim.ts';
+import { BOTS, type BotKind, contactAt, UNIT } from './sim.ts';
 
 export const BOT_COLORS: Record<BotKind, string> = {
   basic: '#FF4757',
@@ -395,6 +395,24 @@ export class BotModel extends Group {
 
 /** Half the width of a bot on screen, for picking: the radius the rules use. */
 export const botRadius = (kind: BotKind) => BOTS[kind].r / UNIT;
+
+/** How far a bot reaches ahead of its middle, in world units. */
+const NOSE: Record<BotKind, number> = { basic: 0.5, fast: 1, tank: 0.95, swarm: 0.6, boss: 2.1 };
+/** Closer to the core than this, bots are drawn further out than the rules have them. */
+const CROWDED = 5;
+
+/**
+ * Where a bot at `distance` from the core is drawn. By the rules it hits when its middle is almost on the
+ * core, which is deep inside the models. The last steps are stretched so that its nose hits what stands
+ * `front` from the middle: the cabinet, or the shield around it.
+ */
+export function drawnDistance(kind: BotKind, distance: number, front: number): number {
+  const contact = contactAt(kind) / UNIT;
+  const touch = front + NOSE[kind];
+  return distance < CROWDED
+    ? touch + ((distance - contact) / (CROWDED - contact)) * (CROWDED - touch)
+    : distance;
+}
 
 /** Height of the middle of a bot above its feet. */
 export const botMiddle = (kind: BotKind) =>

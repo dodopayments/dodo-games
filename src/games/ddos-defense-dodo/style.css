@@ -1,0 +1,63 @@
+/* Nothing moves in the shop, so there is nothing to pause. */
+.game:has(#shop) #pause {
+  visibility: hidden;
+}
+
+/* A phone held sideways: the HUD in one row leaves the height to the plate, and the shop fits under it. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .hud__middle {
+    flex-direction: row;
+  }
+
+  .game .meter {
+    align-content: center;
+    min-width: 104px;
+    min-height: 44px;
+  }
+
+  .game .badge {
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+
+  .game:has(#shop) .overlay {
+    z-index: 6;
+  }
+
+  .game #shop {
+    width: min(600px, 100%);
+    padding: 64px 20px 14px 28px;
+  }
+
+  .game #shop .menu__title {
+    font-size: 2rem;
+  }
+
+  .game #shop .offers {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .game #shop .offer {
+    gap: 0 10px;
+    min-height: 56px;
+    padding: 5px 12px 5px 6px;
+  }
+
+  .game #shop .offer strong {
+    font-size: 1rem;
+  }
+
+  .game #shop .offer__price {
+    grid-row: auto;
+  }
+
+  .game #shop .offer__text {
+    grid-column: 2 / -1;
+  }
+
+  .game #shop .menu__actions {
+    margin-top: 10px;
+  }
+}

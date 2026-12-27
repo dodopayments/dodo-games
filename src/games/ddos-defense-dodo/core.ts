@@ -127,6 +127,9 @@ const TOP = 1.8;
 const TOP_Z = -0.18;
 const SHIELD_R = 1.78;
 const SHIELD_H = 0.78;
+/** Distance from the middle at which bots run into the cabinet, and into the shield. */
+const CABINET_FRONT = 1.3;
+const SHIELD_FRONT = SHIELD_R + 0.1;
 
 /** An upright piece of a ring, `share` of the full circle long and centred on +z. */
 function arcPanel(radius: number, thick: number, tall: number, share: number) {
@@ -149,6 +152,8 @@ interface Slot {
 
 /** The server core with its operator, turret and CDN shield. */
 export class Core extends Group {
+  /** Distance from the middle at which bots run into something right now. */
+  front = CABINET_FRONT;
   private readonly cabinet = group();
   private readonly shellMesh: Mesh;
   private readonly face: Mesh;
@@ -377,6 +382,7 @@ export class Core extends Group {
   private updateShield({ levels, shield }: State, dt: number): void {
     const count = shieldMax(levels.shield);
     if (count !== this.slots.length) this.buildShield(count);
+    this.front = approach(this.front, shield > 0 ? SHIELD_FRONT : CABINET_FRONT, 9, dt);
     let standing = this.slots.filter((slot) => slot.up).length;
     for (const slot of this.slots) {
       if (standing < shield && !slot.up) {
