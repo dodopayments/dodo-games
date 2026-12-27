@@ -1,0 +1,29 @@
+/* A phone held sideways: the power-up bar stands beside the stats, so the table gets all of the height below. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .hud__middle {
+    position: relative;
+  }
+
+  .game .meters {
+    position: absolute;
+    left: calc(100% + 8px);
+  }
+
+  .game .meter {
+    align-content: center;
+    min-height: 44px;
+  }
+
+  .game .banner {
+    top: 64px;
+  }
+
+  .game .banner strong {
+    font-size: 1.75rem;
+    -webkit-text-stroke-width: 7px;
+  }
+
+  .game .banner span {
+    margin-top: 4px;
+  }
+}

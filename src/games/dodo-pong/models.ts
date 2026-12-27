@@ -40,6 +40,8 @@ function oval(halfWidth: number, halfHeight: number): [number, number][] {
 
 /** A bat whose blade is as wide as the paddle in the rules. The handle points to whoever holds it (+z). */
 export class Bat extends Group {
+  /** How quickly the blade takes on a new width, per second. */
+  static readonly GROWTH = 14;
   /** Drawn width. It eases towards the real one, so Limit Increase is seen growing. */
   width = PADDLE_W * SCALE;
   private readonly blade = group([0, HIT_H, 0], this);
@@ -72,7 +74,7 @@ export class Bat extends Group {
 
   update(width: number, dt: number): void {
     this.swing = approach(this.swing, 0, 9, dt);
-    this.width = approach(this.width, width, 14, dt);
+    this.width = approach(this.width, width, Bat.GROWTH, dt);
     this.blade.scale.set(this.width * (1 + this.swing * 0.05), 1 - this.swing * 0.08, 1);
     this.blade.rotation.x = this.tilt - this.swing * 0.7;
     this.blade.position.z = this.swing * -0.22;

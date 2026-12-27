@@ -1,3 +1,4 @@
+import './style.css';
 import { clamp, lerp } from '../../engine/math.ts';
 import { pick, range } from '../../engine/rng.ts';
 import { startGame } from '../../engine/runtime.ts';
@@ -244,7 +245,9 @@ void startGame<State, Controls, PongEvent>({
           }
           case 'point': {
             const won = event.side === 'player';
-            const spot = view.spot(COURT_W / 2, won ? 0.62 : 0.38, 0.6);
+            const matchPoint = state.phase === 'serve' && isMatchPoint(state);
+            // The match point banner lies over the far half of the table.
+            const spot = view.spot(COURT_W / 2, won || matchPoint ? 0.62 : 0.38, 0.6);
             if (won) {
               audio.play('score');
               audio.play('applause');
@@ -259,7 +262,7 @@ void startGame<State, Controls, PongEvent>({
               size: 30,
             });
             const score = `Merchant ${state.player.score}, processor ${state.ai.score}`;
-            if (state.phase === 'serve' && isMatchPoint(state)) shell.banner('Match point', score, 1000);
+            if (matchPoint) shell.banner('Match point', score, 1000);
             else shell.announce(score);
             break;
           }
