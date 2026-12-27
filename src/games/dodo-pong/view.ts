@@ -36,6 +36,7 @@ import {
   COURT_W,
   isMatchPoint,
   MERCHANT_Y,
+  PADDLE_W,
   PICKUP_R,
   type PowerUp,
   PROCESSOR_Y,
@@ -48,6 +49,8 @@ import {
 const BOUNCE = 0.74;
 /** HUD rows this game can show: the stats and the power-up bar. Kept free at all times so the camera holds still. */
 const HUD_HEIGHT = 108;
+/** A phone held sideways. */
+const SIDEWAYS = matchMedia('(max-height: 560px) and (orientation: landscape)');
 const TRAIL_BALLS = 8;
 const TRAIL_STEPS = 18;
 
@@ -88,11 +91,14 @@ export function createView(ctx: GameContext) {
   scene.add(dodo, bat, processor, greyBat, arm);
 
   const balls = new Pool<Ball, PayBall>(() => new PayBall());
-  const loose = new PayBall();
-  loose.shadow.visible = loose.visible = false;
-  const spin = new Vector3();
-  let looseFor = 0;
-  scene.add(balls, loose);
+  // Balls that left the table, on their way to the floor. With several in play they can leave moments apart.
+  const loose = Array.from({ length: 4 }, () => {
+    const model = new PayBall();
+    model.shadow.visible = model.visible = false;
+    scene.add(model);
+    return { model, velocity: new Vector3(), left: 0 };
+  });
+  scene.add(balls);
 
   // Colour and opacity per bead, so the trail thins out to nothing.
   const beads = new InstancedBufferAttribute(new Float32Array(TRAIL_BALLS * TRAIL_STEPS * 4), 4);
@@ -149,6 +155,10 @@ export function createView(ctx: GameContext) {
   let trailIn = 0;
   let pickupAge = 0;
   let pickupId = 0;
+  /** Left edge of the merchant's bat as drawn, the paddle width it was drawn for, and how far it is off its place. */
+  let batLeft = 0;
+  let paddleW = PADDLE_W;
+  let slip = 0;
   const cheer: Record<Side, number> = { player: 0, ai: 0 };
 
   function placeBall(model: PayBall, ball: Ball, before: Ball, alpha: number, dt: number): void {
@@ -227,7 +237,13 @@ export function createView(ctx: GameContext) {
     cheer.player = Math.max(0, cheer.player - dt);
     cheer.ai = Math.max(0, cheer.ai - dt);
 
-    const left = lerp(prev.player.x, curr.player.x, alpha);
+    // Limit Increase next to the right wall moves the paddle's left edge in one step. The bat slides there as it grows.
+    const grew = curr.player.w > prev.player.w;
+    const left = toX(grew ? curr.player.x : lerp(prev.player.x, curr.player.x, alpha));
+    if (curr.player.w > paddleW) slip = batLeft - left;
+    paddleW = curr.player.w;
+    slip = approach(slip, 0, Bat.GROWTH, dt);
+    batLeft = left + slip;
     bat.update(curr.player.w * SCALE, dt);
     bat.boost(curr.active?.kind === 'extend');
     if (won) {
@@ -236,7 +252,7 @@ export function createView(ctx: GameContext) {
       bat.position.lerp(at, damp(7, dt));
       bat.rotation.set(approach(bat.rotation.x, 0.4, 7, dt), 0, approach(bat.rotation.z, 0.3, 7, dt));
     } else {
-      bat.position.set(toX(left) + bat.width / 2, 0, toZ(MERCHANT_Y) + BAT_GAP);
+      bat.position.set(batLeft + bat.width / 2, 0, toZ(MERCHANT_Y) + BAT_GAP);
       bat.rotation.set(0, 0, 0);
     }
     const speed = Math.abs(curr.player.x - prev.player.x) * 60;
@@ -296,6 +312,12 @@ export function createView(ctx: GameContext) {
         stage.fit(box, new Vector3(won ? 0.3 : 0.16, 0.42, 1));
         return;
       }
+      if (SIDEWAYS.matches) {
+        box.min.set(-HALF_W - 0.32, 0, -HALF_L - 1.7);
+        box.max.set(HALF_W + 0.32, 0.5, HALF_L + 0.8);
+        stage.fit(box, new Vector3(0, 0.86, 1));
+        return;
+      }
       box.min.set(-HALF_W - 0.32, 0, -HALF_L - (tall ? 2.4 : 3.4));
       box.max.set(HALF_W + 0.32, 0.5, HALF_L + (tall ? 2.2 : 1.7));
       const direction = new Vector3(0, tall ? 1.7 : 0.86, 1);
@@ -318,13 +340,15 @@ export function createView(ctx: GameContext) {
         digit.scale.set(3.2 * pop, 4 * pop, 1);
       }
 
-      looseFor -= dt;
-      loose.visible = looseFor > 0;
-      if (loose.visible) {
-        spin.y -= 24 * dt;
-        loose.position.addScaledVector(spin, dt);
-        if (loose.position.y < FLOOR + BALL_SIZE && spin.y < 0) spin.y *= -0.6;
-        loose.scale.setScalar(ballScale * Math.min(1, looseFor * 4));
+      for (const ball of loose) {
+        const { model, velocity } = ball;
+        ball.left -= dt;
+        model.visible = ball.left > 0;
+        if (!model.visible) continue;
+        velocity.y -= 24 * dt;
+        model.position.addScaledVector(velocity, dt);
+        if (model.position.y < FLOOR + BALL_SIZE && velocity.y < 0) velocity.y *= -0.6;
+        model.scale.setScalar(ballScale * Math.min(1, ball.left * 4));
       }
 
       const { active } = curr;
@@ -357,16 +381,18 @@ export function createView(ctx: GameContext) {
     },
     /** Lets a missed ball fly on and drop to the floor. */
     drop(x: number, y: number, vx: number, vy: number) {
-      loose.position.set(toX(x), HIT_H, toZ(y));
-      spin.set(vx * SCALE, 2.5, vy * SCALE);
-      looseFor = 1.5;
+      const ball = loose.reduce((a, b) => (b.left < a.left ? b : a));
+      ball.model.position.set(toX(x), HIT_H, toZ(y));
+      ball.velocity.set(vx * SCALE, 2.5, vy * SCALE);
+      ball.left = 1.5;
     },
     point(side: Side) {
       cheer[side] = 0.95;
       hall.excite(side === 'player' ? 1 : 0.4);
     },
     reset() {
-      cheer.player = cheer.ai = looseFor = 0;
+      cheer.player = cheer.ai = 0;
+      for (const ball of loose) ball.left = 0;
     },
 
     /** Both ends of the line the merchant's bat moves along, in client pixels. */
