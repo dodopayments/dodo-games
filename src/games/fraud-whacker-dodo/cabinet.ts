@@ -9,7 +9,8 @@ import { HOLES } from './sim.ts';
 /** Slope of the deck towards the player, in radians. */
 export const TILT = 0.3;
 export const HOLE_RADIUS = 0.62;
-const PITCH = { x: 1.8, z: 1.7 };
+/** Distance between holes across and down the deck. */
+export const PITCH = { x: 1.8, z: 1.7 };
 export const DECK = { w: PITCH.x * 3 + 0.3, d: PITCH.z * 3 + 0.25 };
 /** Top of the shelf behind the deck, where the sign and the dodo stand. */
 export const SHELF = { y: 1.02, z: -2.98 };

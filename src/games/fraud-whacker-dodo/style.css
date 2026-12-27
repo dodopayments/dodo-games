@@ -1,0 +1,19 @@
+/* A phone held sideways: the HUD in one row leaves the height to the board, and news goes beside it. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .hud__middle {
+    flex-direction: row;
+  }
+
+  .game .lives {
+    min-height: 44px;
+  }
+
+  .game .toasts {
+    top: 72px;
+    bottom: auto;
+    left: 14px;
+    justify-items: start;
+    max-width: 180px;
+    transform: none;
+  }
+}
