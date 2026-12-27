@@ -241,3 +241,66 @@
     padding-inline: 18px;
   }
 }
+
+/* A phone on its side: the keyboard and the stats take the right half, so the board gets all of the height. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .controls.writing {
+    --key-height: clamp(46px, 14vh, 56px);
+    left: auto;
+    isolation: isolate;
+    grid-template: "modes tools" "keyboard keyboard" / 1fr auto;
+    align-content: end;
+    gap: 8px;
+    width: min(57%, 500px);
+    height: 0;
+    padding: 0 9px max(10px, env(safe-area-inset-bottom));
+  }
+
+  /* A mat in the colour of the tray. The desk would show between the keys. */
+  .game .controls.writing::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    height: calc(var(--key-height) * 3 + 40px + 8px + 10px + max(10px, env(safe-area-inset-bottom)));
+    border-radius: 18px 0 0;
+    background: #1d5a61;
+  }
+
+  .game:has(.menu) .controls.writing::before {
+    display: none;
+  }
+
+  .options--right {
+    justify-content: flex-end;
+  }
+
+  .game .hud__middle {
+    margin-left: auto;
+  }
+
+  /* News goes above the keys and the cheer where they were, both clear of the board. */
+  .game .toasts,
+  .game .banner {
+    left: calc(100% - min(28.5%, 250px));
+  }
+
+  .game .toasts {
+    top: 68px;
+    bottom: auto;
+  }
+
+  .wins {
+    grid-template-rows: repeat(3, auto);
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 3px 18px;
+    margin-top: 8px;
+  }
+
+  .wins span {
+    padding-block: 1px 2px;
+  }
+}
