@@ -19,6 +19,9 @@ const MAX_BOLTS = 180;
 const MAX_SHOTS = 24;
 const MAX_DASHES = 40;
 const UP = new Vector3(0, 1, 0);
+/** CSS pixels a touch button takes up in its corner, with some room next to it. */
+const PAD = 96;
+const EDGE = 16;
 /** Seconds a beaten boss takes to fall apart. */
 const WRECK = 1.1;
 
@@ -294,7 +297,11 @@ export function createView(ctx: GameContext) {
       }
       box.min.set(0, 0, -0.3);
       box.max.set(w, h + 0.15, 0.3);
-      stage.fit(box, at.set(-0.15, 0.09, 1));
+      // On a phone on its side the field fits between the pads, so it need not stop above them.
+      const { insets, viewport } = stage;
+      const tall = viewport.height - insets.top - EDGE;
+      const between = (tall * w) / h < viewport.width - PAD * 2;
+      stage.fit(box, at.set(-0.15, 0.09, 1), { bottom: between ? EDGE - insets.bottom : 0 });
     },
 
     render(prev: State, curr: State, alpha: number, dt: number) {
@@ -323,6 +330,11 @@ export function createView(ctx: GameContext) {
 
     explode,
 
+    /** A new run: nothing of the last one still burning, rolling or shaking. */
+    reset() {
+      wreck = null;
+      roll = jolt = recoil = 0;
+    },
     /** Lets the beaten boss tumble and burn instead of vanishing. */
     destroyBoss(model: number) {
       const beaten = bosses[model];

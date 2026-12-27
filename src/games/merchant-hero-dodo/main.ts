@@ -165,6 +165,12 @@ void startGame<State, Controls, HeroEvent>({
       true,
     );
 
+    /** Height of one line of floating text in world units, so that two of them never touch on a small screen. */
+    const textLine = ({ field }: State) => {
+      const { top, bottom } = stage.playArea();
+      return Math.max(0.75, (26 * field.h) / (bottom - top));
+    };
+
     const at = new Vector3();
     const shipAt = (state: State) => at.set(state.ship.x, state.ship.y, 0.2);
 
@@ -216,7 +222,10 @@ void startGame<State, Controls, HeroEvent>({
         ],
         touch: 'Drag to fly. Tap to fire, or switch on auto-fire. Raise the shield before a hit lands.',
       }),
-      create: (seed) => createState(seed, fieldFor(stage.viewport, FIELD_H)),
+      create(seed) {
+        view.reset();
+        return createState(seed, fieldFor(stage.viewport, FIELD_H));
+      },
       started: (state) => introduce(state.wave),
       read() {
         const { pointer } = input;
@@ -312,7 +321,7 @@ void startGame<State, Controls, HeroEvent>({
             if (chance(ctx.rng, 0.35)) {
               // Far enough from the right edge for the longest one to fit on a phone.
               const x = Math.min(event.x, state.field.w - 0.8);
-              fx.text(at.set(x, event.y + 0.75, 0), pick(ctx.rng, KILL_QUIPS), {
+              fx.text(at.set(x, event.y + textLine(state), 0), pick(ctx.rng, KILL_QUIPS), {
                 color: '#F7F7F2',
                 size: 17,
               });
@@ -416,7 +425,10 @@ void startGame<State, Controls, HeroEvent>({
             view.explode(at.set(event.x, event.y, 0), 1.6, ['#FF4757', '#FFD36A', LIME, '#FFFFFF'], 70);
             view.destroyBoss(event.kind);
             fx.text(at, 'Botnet neutralized!', { color: '#F7F7F2', size: 20 });
-            fx.text(at.setY(event.y - 0.6), `+${dollars(event.points)}`, { color: LIME, size: 26 });
+            fx.text(at.setY(event.y - textLine(state)), `+${dollars(event.points)}`, {
+              color: LIME,
+              size: 26,
+            });
             fx.shake(0.8, 0.4);
             fx.hitStop(0.1);
             haptics.success();
