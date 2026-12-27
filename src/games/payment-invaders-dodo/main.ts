@@ -124,6 +124,7 @@ void startGame<State, Controls, InvaderEvent>({
     input.onPress((p) => {
       const pointer = view.fieldX(p.x);
       grip = pointer === null ? null : { pointer, ship: shipX };
+      target = null;
     });
     input.onDrag((p) => {
       const pointer = view.fieldX(p.x);
@@ -131,9 +132,6 @@ void startGame<State, Controls, InvaderEvent>({
       target = clamp(grip.ship + pointer - grip.pointer, 0, FIELD.w - SHIP.w);
       // A finger that overshoots a side takes hold again there, so turning round works at once.
       grip = { pointer, ship: target };
-    });
-    input.onRelease(() => {
-      grip = target = null;
     });
 
     let defeat = '';
@@ -234,13 +232,13 @@ void startGame<State, Controls, InvaderEvent>({
       }),
       create: (seed) => {
         view.reset();
-        grip = target = null;
         return createState(seed);
       },
       started: announceWave,
       read: () => ({
         move: input.axis(LEFT, RIGHT),
-        target,
+        // Not on release: a pause or a lost window ends a drag without one, and the ship would keep going back.
+        target: input.touching ? target : null,
         fire: presses.fire.take().length > 0 || input.down('Space'),
         spread: presses.spread.take().length > 0 || input.down('KeyZ'),
         shield: presses.shield.take().length > 0 || input.down('KeyX'),

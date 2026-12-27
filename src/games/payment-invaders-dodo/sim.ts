@@ -392,7 +392,7 @@ function survives(state: State, events: InvaderEvent[]): boolean {
     return false;
   });
   const breach = state.enemies.find((e) => e.y + ENEMIES[e.kind].h >= SHIP.y);
-  if (breach) {
+  if (breach && state.lives > 0) {
     state.lives = 0;
     events.push({ type: 'breach', ...muzzle(breach) });
   }
