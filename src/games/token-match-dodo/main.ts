@@ -1,3 +1,4 @@
+import './style.css';
 import { Vector3 } from 'three/webgpu';
 import { chance, int, range } from '../../engine/rng.ts';
 import { startGame } from '../../engine/runtime.ts';

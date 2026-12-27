@@ -22,7 +22,7 @@ export const TOKENS: { label: string; icon: IconName; color: string }[] = [
   { label: 'Settlement', icon: 'bank', color: '#3DD68C' },
   { label: 'QR Pay', icon: 'qr', color: '#F6E7C8' },
   { label: 'Encryption', icon: 'lock', color: '#FF7A54' },
-  { label: 'Instant', icon: 'bolt', color: '#FFE75C' },
+  { label: 'Instant', icon: 'bolt', color: '#F59BEF' },
 ];
 
 const CARD = { w: 1, d: 1.2, thick: 0.09 };
@@ -257,7 +257,6 @@ export function createView(ctx: GameContext) {
     corners.forEach((corner, i) => {
       corner.position.set((i % 2 ? 1 : -1) * (w / 2 + 0.2), 0.24, i < 2 ? near + 0.2 : -far - 0.2);
     });
-    // The combo tag hangs over the middle of a wide screen.
     dealer.position.set(beside ? w * 0.28 : 0, -0.2, -far - 0.9);
     chips.position.set(w / 2 - (beside ? 1.45 : 1.75), 0, -far + 0.85);
   }
@@ -272,7 +271,7 @@ export function createView(ctx: GameContext) {
       seat.token = card.token;
       seat.face.material = faces[card.token] ?? body;
       seat.turn = seat.lift = seat.shiver = 0;
-      seat.wait = i * 0.034;
+      seat.wait = reducedMotion() ? 0 : i * 0.034;
       seat.dealt = reducedMotion() ? 1 : 0;
       seat.pileSlot = -1;
     });
@@ -304,7 +303,9 @@ export function createView(ctx: GameContext) {
   function drawCard(seat: Seat, card: Card, index: number, state: State, hovered: boolean, dt: number): void {
     if (seat.wait > 0) seat.wait -= dt;
     else seat.dealt = Math.min(1, seat.dealt + dt * 2.6);
-    const showing = card.up || card.matched || state.peeking > 0;
+    // The clock of a peek stops with the game, so pausing must not leave every face open for as long as you like.
+    const peeking = state.peeking > 0 && ctx.phase !== 'paused';
+    const showing = card.up || card.matched || peeking;
     seat.turn = approach(seat.turn, showing ? 1 : 0, 13, dt);
     seat.lift = approach(seat.lift, hovered && !showing ? 0.16 : 0, 16, dt);
     seat.shiver = Math.max(0, seat.shiver - dt * 2);
@@ -312,21 +313,23 @@ export function createView(ctx: GameContext) {
     const home = cell(index);
     const arc = Math.sin(clamp(seat.turn, 0, 1) * Math.PI) * 0.75;
     const { root } = seat;
+    root.visible = seat.wait <= 0;
     if (seat.pileSlot >= 0) {
       const target = pile(seat.pileSlot);
       root.position.x = approach(root.position.x, target.x, 7, dt);
       root.position.z = approach(root.position.z, target.z, 7, dt);
       const away = Math.hypot(root.position.x - target.x, root.position.z - target.z);
-      root.position.y = target.y + Math.min(1.1, away * 0.5);
+      root.position.y = approach(root.position.y, target.y + Math.min(1.1, away * 0.5), 24, dt);
       root.rotation.set(0, approach(root.rotation.y, target.turn, 7, dt), Math.PI * seat.turn);
       return;
     }
     const fly = easeOutBack(seat.dealt, 0.9);
-    const from = -((rows * PITCH.z) / 2) - 2.4;
+    // From the rail in front of the dealer.
+    const from = { x: dealer.position.x, z: dealer.position.z + 1.1 };
     root.position.set(
-      home.x * fly + Math.sin(time * 60) * seat.shiver * 0.05,
-      CARD.thick / 2 + 0.01 + arc + seat.lift + (1 - fly) * 1.4,
-      from + (home.z - from) * fly,
+      from.x + (home.x - from.x) * fly + Math.sin(time * 60) * seat.shiver * 0.05,
+      CARD.thick / 2 + 0.01 + arc + seat.lift + Math.max(0, 1 - fly) * 0.9,
+      from.z + (home.z - from.z) * fly,
     );
     root.rotation.set(0, (1 - fly) * 2.4, Math.PI * seat.turn);
   }
