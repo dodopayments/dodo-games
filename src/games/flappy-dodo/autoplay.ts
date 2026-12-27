@@ -49,6 +49,8 @@ function lives(state: State, aim: number, slip: number): number {
  */
 export function autoplay(state: State, lag = 0): Controls {
   const soon = structuredClone(state);
+  // Pipes left behind stay in the picture for a while, but copying them for every plan is slow.
+  soon.pipes = soon.pipes.filter((pipe) => pipe.x > DODO_X - RULES.pipeEvery);
   for (let i = 0; i < lag; i++) step(soon, { flap: false });
   if (soon.phase === 'crashed') return { flap: state.dodo.y > RULES.margin };
   let best = 0;
