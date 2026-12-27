@@ -49,14 +49,14 @@ npm run dev        # http://localhost:5173
 | `npm run check`              | Lint, types, unit tests and build. CI runs this on every pull request                      |
 | `npm run test:e2e`           | Plays every game in a real browser. Run `npm run build` and `npx playwright install` first |
 | `npm run game -- <slug>`     | All checks for one game                                                                    |
-| `npm run pictures -- <slug>` | Retakes a game's card and link-preview pictures                                            |
+| `npm run pictures -- <slug>` | Retakes a game's card, link-preview picture and screen footage. Needs ffmpeg               |
 
 The browser tests need a machine with a GPU, so they run locally and not in CI.
 
 ## How it works
 
 - **TypeScript and Vite.** Every game is its own page, so each keeps its own URL and loads only its own code.
-- **Three.js with WebGPU.** Browsers without WebGPU fall back to WebGL 2 on their own. All models are built in code and all sound is synthesised, so there are no model, texture or audio files to download.
+- **Three.js with WebGPU.** Browsers without WebGPU fall back to WebGL 2 on their own. All models are built in code and all sound is synthesised, so the games have no model, texture or audio files to download. The hub adds one typeface and a short clip of each game, loaded when its turn comes.
 - **Rules apart from graphics.** `sim.ts` holds a game's rules as plain data, stepped 60 times a second. `view.ts` draws it. That is what lets the unit tests run without a browser and the browser tests play for real.
 
 ```
@@ -65,7 +65,7 @@ index.html              the hub
 src/manifest.ts         the list of games: titles, descriptions, genres
 src/engine/             shared by all games: rendering, input, sound, HUD, saving
 src/games/<slug>/       sim.ts (rules), view.ts (3D scene), main.ts (puts them together)
-src/hub/                the 3D ring, search and filters
+src/hub/                the arcade machine, search, filters and a few secrets
 build/head-plugin.ts    writes titles, link previews, structured data and the sitemap from the manifest
 public/                 copied as is
 tests/e2e/              browser tests, with one pilot per game that plays it
@@ -83,4 +83,4 @@ Got a crazy game idea? Join our [Discord](https://discord.gg/bYqAp4ayYh) and tel
 
 ## License
 
-GPLv3. See [LICENSE](LICENSE).
+GPLv3. See [LICENSE](LICENSE). The hub's typeface is [Apfel Grotezk](https://collletttivo.it) by Luigi Gorlero and Collletttivo, under the [SIL Open Font License](https://scripts.sil.org/OFL).
