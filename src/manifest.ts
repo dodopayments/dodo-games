@@ -232,6 +232,22 @@ export const GAMES = [
     keywords: 'ledger blocks, falling blocks, puzzle game, 3d browser game, dodo games',
     schemaGenre: ['Puzzle'],
   },
+  {
+    slug: 'currency-blitz-dodo',
+    title: 'Currency Blitz',
+    fullTitle: 'Currency Blitz Dodo',
+    gameName: 'Currency Blitz Dodo',
+    hook: 'Run the exchange desk. Convert the cash before the clock runs out.',
+    genre: 'Puzzle',
+    released: '2026-12-27',
+    description:
+      'Currency Blitz Dodo - Run an airport exchange desk and convert currencies in your head against the clock. Build streaks, freeze time and take on the daily challenge in this 3D mental maths game by Dodo Payments.',
+    social:
+      'Convert currencies in your head before the clock runs out. Build streaks, freeze time and beat the daily challenge.',
+    keywords:
+      'currency game, exchange rate quiz, mental maths game, daily challenge, 3d browser game, dodo games',
+    schemaGenre: ['Puzzle', 'Educational'],
+  },
 ] as const satisfies readonly GameEntry[];
 
 export type Slug = (typeof GAMES)[number]['slug'];

@@ -9,7 +9,7 @@
   </a>
 </p>
 
-Fourteen free 3D arcade games about payments, made by and for the Dodo Payments community. Procrastinate responsibly while building your empire of high scores.
+Fifteen free 3D arcade games about payments, made by and for the Dodo Payments community. Procrastinate responsibly while building your empire of high scores.
 
 **Play now:** [games.dodopayments.com](https://games.dodopayments.com)
 
@@ -31,6 +31,7 @@ Fourteen free 3D arcade games about payments, made by and for the Dodo Payments 
 | **[Firewall Breaker](https://games.dodopayments.com/firewall-breaker-dodo/)** | Smash nine firewall layouts and earn up to three stars on each.                                           |
 | **[API Wordle](https://games.dodopayments.com/api-wordle-dodo/)**             | Guess the five-letter payment term in six tries. One daily word, or free play.                            |
 | **[Ledger Blocks](https://games.dodopayments.com/ledger-blocks-dodo/)**       | Drop transaction blocks into the ledger and clear rows to settle batches.                                 |
+| **[Currency Blitz](https://games.dodopayments.com/currency-blitz-dodo/)**     | Convert cash in your head at an airport exchange desk before the clock runs out. One daily challenge.     |
 
 ## Run it locally
 

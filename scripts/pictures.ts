@@ -52,6 +52,7 @@ const MOMENTS: Record<string, Moment> = {
   'firewall-breaker-dodo': { seconds: 9 },
   'api-wordle-dodo': { seconds: 6 },
   'ledger-blocks-dodo': { seconds: 14 },
+  'currency-blitz-dodo': { seconds: 9, pace: 170 },
 };
 
 const logo = `data:image/png;base64,${fs.readFileSync(path.join(images, 'dodo-logo.png')).toString('base64')}`;

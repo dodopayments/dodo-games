@@ -1,0 +1,203 @@
+/* The combo tag comes and goes, so it shares a row with the lives: a HUD that changes height would move the camera. */
+.game .hud__middle {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.game .stats {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.game .stat dd {
+  white-space: nowrap;
+}
+
+.game .badge {
+  justify-self: start;
+}
+
+/* The keypad: two rows where there is width, a phone's keypad where there is height. */
+.game .controls {
+  justify-content: center;
+}
+
+.game .controls__group {
+  display: grid;
+  grid-template-areas:
+    "k1 k2 k3 k4 k5 back clear freeze"
+    "k6 k7 k8 k9 k0 point go go";
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 7px;
+  width: min(780px, 100%);
+}
+
+.game .pad {
+  position: relative;
+  min-width: 0;
+  height: 50px;
+  padding: 0 4px;
+  border-radius: 14px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game .pad[data-code^="Digit"],
+.game .pad[data-code="Period"] {
+  font-size: 1.375rem;
+}
+
+.pad[data-code="Digit1"] {
+  grid-area: k1;
+}
+.pad[data-code="Digit2"] {
+  grid-area: k2;
+}
+.pad[data-code="Digit3"] {
+  grid-area: k3;
+}
+.pad[data-code="Digit4"] {
+  grid-area: k4;
+}
+.pad[data-code="Digit5"] {
+  grid-area: k5;
+}
+.pad[data-code="Digit6"] {
+  grid-area: k6;
+}
+.pad[data-code="Digit7"] {
+  grid-area: k7;
+}
+.pad[data-code="Digit8"] {
+  grid-area: k8;
+}
+.pad[data-code="Digit9"] {
+  grid-area: k9;
+}
+.pad[data-code="Digit0"] {
+  grid-area: k0;
+}
+.pad[data-code="Period"] {
+  grid-area: point;
+}
+.pad[data-code="Backspace"] {
+  grid-area: back;
+}
+.pad[data-code="Delete"] {
+  grid-area: clear;
+}
+.pad[data-code="KeyF"] {
+  grid-area: freeze;
+}
+.pad[data-code="Enter"] {
+  grid-area: go;
+  font-size: 1.125rem;
+}
+
+.game .pad[data-code="KeyF"]::after {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  content: attr(data-left);
+  font-size: 0.75rem;
+}
+
+.game .pad:disabled {
+  cursor: default;
+}
+
+@media (orientation: portrait) {
+  .game .controls__group {
+    grid-template-areas:
+      "k1 k2 k3 back"
+      "k4 k5 k6 clear"
+      "k7 k8 k9 freeze"
+      "point k0 go go";
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(460px, 100%);
+  }
+}
+
+@media (orientation: portrait) and (min-height: 760px) {
+  .game .pad {
+    height: 58px;
+  }
+}
+
+/* News would cover the board or the keypad anywhere else on a narrow screen. */
+@media (max-width: 720px) {
+  .game .hud {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+
+  .game .hud__middle {
+    display: contents;
+  }
+
+  .game .stats {
+    grid-area: 1 / 2;
+  }
+
+  .game .hud__side:last-child {
+    grid-area: 1 / 3;
+  }
+
+  .game .meters {
+    grid-area: 2 / 1 / 3 / 4;
+    justify-self: start;
+  }
+
+  .game .badge {
+    grid-area: 2 / 1 / 3 / 4;
+    justify-self: end;
+  }
+}
+
+/* Four choices, two by two. */
+@media (max-width: 480px) {
+  .game .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .game .stat {
+    min-width: 40px;
+    padding-inline: 7px;
+  }
+}
+
+/* A phone on its side has little height to spare. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .pad {
+    height: 42px;
+  }
+
+  .game .controls {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .game .hud__middle {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+  }
+
+  .game .stats {
+    grid-column: auto;
+  }
+}
