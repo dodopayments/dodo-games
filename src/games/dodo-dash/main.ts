@@ -1,3 +1,4 @@
+import './style.css';
 import { Vector3 } from 'three/webgpu';
 import { fieldFor } from '../../engine/field.ts';
 import { clamp } from '../../engine/math.ts';
@@ -9,6 +10,8 @@ import { type Controls, createState, type DashEvent, FIELD_H, RULES, type State,
 import { createView } from './view.ts';
 
 const FARTHEST = 'dodo_dodo-dash_bestdistance';
+/** Steps between coin texts, so each has faded before the next one starts. */
+const COIN_TEXT_GAP = 48;
 /** Below this a boulder is wider than any jump, so narrow phones see a wider, smaller course instead. */
 const MIN_WIDTH = 10;
 
@@ -73,6 +76,9 @@ void startGame<State, Controls, DashEvent>({
     const at = new Vector3();
     const overhead = (state: State, up: number) => at.set(state.field.w / 2, up, 0);
     let title = '';
+    /** Coin points not shown as text yet: a row of coins adds up instead of piling texts on one another. */
+    let unshown = 0;
+    let shownAt = -COIN_TEXT_GAP;
 
     return {
       menu: () => ({
@@ -103,6 +109,10 @@ void startGame<State, Controls, DashEvent>({
           duck: input.down(...DUCK) || (touchHeld && pointerDuck),
         };
       },
+      started() {
+        unshown = 0;
+        shownAt = -COIN_TEXT_GAP;
+      },
       attract: autoplay,
       step,
       isOver: (state) => state.phase === 'crashed',
@@ -114,6 +124,12 @@ void startGame<State, Controls, DashEvent>({
         coins.set(state.coins);
         best.set(Math.max(ctx.best, Math.floor(state.score)));
         shell.badge(state.magnet > 0 ? 'Coin magnet' : state.doubleJump ? 'Double jump' : '');
+        if (unshown === 0 || state.tick < shownAt + COIN_TEXT_GAP) return;
+        const dodo = view.dodoAt(state);
+        // Below the dodo: close calls are praised above it, and what comes next is in front.
+        fx.text(dodo.setY(dodo.y - 1.3), `+${unshown}`, { color: '#FFD766', size: 18 });
+        unshown = 0;
+        shownAt = state.tick;
       },
       event(event, state, live) {
         if (event.type === 'land') view.bounce(0.9);
@@ -163,7 +179,7 @@ void startGame<State, Controls, DashEvent>({
               size: 0.1,
               glow: 1.2,
             });
-            fx.text(at.setY(event.y + 0.5), `+${RULES.coin}`, { color: '#FFD766', size: 18 });
+            unshown += RULES.coin;
             break;
           case 'magnet':
             audio.play('powerup');
@@ -186,7 +202,7 @@ void startGame<State, Controls, DashEvent>({
             break;
           case 'doubleJump':
             audio.play('powerup', { delay: 0.35 });
-            shell.toast('Double jump unlocked: press jump again in the air', 'good');
+            shell.toast('Double jump unlocked: jump again in the air', 'good');
             break;
           case 'crash':
             title = pick(ctx.rng, CRASH);

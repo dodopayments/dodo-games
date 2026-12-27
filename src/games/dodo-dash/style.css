@@ -1,0 +1,31 @@
+/* A second line in one stat makes the HUD taller, which moves the camera in the middle of a run. */
+.game .stat dd {
+  white-space: nowrap;
+}
+
+@media (max-width: 430px) {
+  .game .stat {
+    padding-inline: 5px;
+  }
+}
+
+/* The track runs low on phones, so messages go below it, next to the duck button. */
+@media (max-width: 720px) and (pointer: coarse) {
+  .game .toasts {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: var(--edge);
+    justify-items: start;
+    max-width: calc(100vw - 2 * var(--edge) - 72px);
+    transform: none;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .toasts {
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+  .game .banner {
+    top: 29%;
+  }
+}
