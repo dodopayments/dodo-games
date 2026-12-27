@@ -15,6 +15,8 @@ const EDGE = RULES.grid / 2 + KERB.wide;
 const HUD_HEIGHT = 100;
 /** Half the width of the area shown when the camera moves in on a crash. */
 const CLOSE_UP = 5;
+/** A phone held sideways, where style.css puts the arrows and the badge beside the grid. */
+const SIDEWAYS = matchMedia('(max-height: 560px) and (orientation: landscape)');
 
 export function createView(ctx: GameContext) {
   const { stage, fx } = ctx;
@@ -45,7 +47,9 @@ export function createView(ctx: GameContext) {
       garden.arrange(tall);
       stage.shadowArea(new Vector3(0, 0, tall ? 0 : -1), 20);
     }
-    const top = Math.max(0, HUD_HEIGHT - stage.insets.top);
+    const room = SIDEWAYS.matches
+      ? { right: ctx.shell.controls.firstElementChild?.clientWidth }
+      : { top: Math.max(0, HUD_HEIGHT - stage.insets.top) };
     if (ctx.phase === 'menu') {
       box.min.set(-EDGE, 0, -EDGE);
       box.max.set(EDGE, 1.5, EDGE);
@@ -56,11 +60,11 @@ export function createView(ctx: GameContext) {
       const z = clamp(cellZ(state.death.y), -limit, limit);
       box.min.set(x - CLOSE_UP, 0, z - CLOSE_UP);
       box.max.set(x + CLOSE_UP, 1, z + CLOSE_UP);
-      stage.fit(box, new Vector3(0, 1, 0.75), { top });
+      stage.fit(box, new Vector3(0, 1, 0.75), room);
     } else {
       box.min.set(-EDGE, 0, -EDGE);
       box.max.set(EDGE, 0.5, EDGE);
-      stage.fit(box, new Vector3(0, 1, tall ? 0.44 : 0.56), { top });
+      stage.fit(box, new Vector3(0, 1, tall ? 0.44 : 0.56), room);
     }
   }
 

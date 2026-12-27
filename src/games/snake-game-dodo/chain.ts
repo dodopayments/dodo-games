@@ -244,8 +244,10 @@ export function createChain(rng: Rng) {
       while ((gulps[0]?.at ?? 0) > curr.links.length + 2) gulps.shift();
       gold = new Set(curr.gold.map((i) => i - 1));
 
-      guard = curr.shield > 0 ? guard + dt * 40 : 0;
-      guarded = curr.shield > 0 && (curr.shield > SHIELD_BLINK || Math.sin(time * 26) > -0.2);
+      // The rules stop counting at a crash, so what was left of the shield would blink on for ever.
+      const shield = curr.death ? 0 : curr.shield;
+      guard = shield > 0 ? guard + dt * 40 : 0;
+      guarded = shield > 0 && (shield > SHIELD_BLINK || Math.sin(time * 26) > -0.2);
 
       pointOn(trail, trail.head, headSpot);
       const falling = curr.death?.cause === 'void' ? clamp((curr.deadFor - 0.11) / 0.3, 0, 1) : 0;
