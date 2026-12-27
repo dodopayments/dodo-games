@@ -90,11 +90,12 @@ export function createView(ctx: GameContext) {
   scene.fog = haze;
   const city = buildCity(world);
 
-  const models = Array.from({ length: TOP_LEVEL + 1 }, (_, level) => building(level));
-  // Never shown. It keeps every building in the scene, so none has to be compiled mid-run.
-  const shelf = group([0, 0, 0], world);
-  shelf.visible = false;
-  shelf.add(...models);
+  /** One of each level, made as the city behind the menu goes up. All at once would freeze a phone at the start. */
+  const models: Group[] = [];
+  const modelOf = (level: number) => {
+    models[level] ??= building(level);
+    return models[level];
+  };
 
   const dodo = builder();
   const stand = group([0, 0, 0], world);
@@ -117,24 +118,25 @@ export function createView(ctx: GameContext) {
   const box = new Box3();
   const at = new Vector3();
   let portrait = false;
-  /** Height of the HUD without the combo tag, so the board stays put when the tag comes and goes. */
-  let hudHeight = 0;
   let stretch = MENU_STRETCH;
   let dusk = 0;
   const duskSky = DUSK.sky.map((c) => new Color(c)) as [Color, Color];
   const daySky = LOOK.sky.map((c) => new Color(c)) as [Color, Color];
   const [top, bottom, light, air] = [new Color(), new Color(), new Color(), new Color()];
 
-  function dress(block: Block, level: number): void {
+  /** Keeps the building for the next block of its level. The renderer never lets go of a mesh it has drawn. */
+  function strip(block: Block): void {
     const old = block.rig.children[0];
-    if (old) {
-      block.rig.remove(old);
-      const shelfFor = spare.get(block.level);
-      if (shelfFor) shelfFor.push(old);
-      else spare.set(block.level, [old]);
-    }
-    const model = spare.get(level)?.pop() ?? models[level]?.clone();
-    if (model) block.rig.add(model);
+    if (!old) return;
+    block.rig.remove(old);
+    const kept = spare.get(block.level);
+    if (kept) kept.push(old);
+    else spare.set(block.level, [old]);
+  }
+
+  function dress(block: Block, level: number): void {
+    strip(block);
+    block.rig.add(spare.get(level)?.pop() ?? modelOf(level).clone());
     block.level = level;
   }
 
@@ -159,9 +161,9 @@ export function createView(ctx: GameContext) {
       leanXSpeed: 0,
       leanZSpeed: 0,
     };
-    dress(block, block.level);
     const home = absorbed.get(tile.id);
     if (home !== undefined) {
+      dress(block, block.level);
       absorbed.delete(tile.id);
       block.fresh = false;
       block.tall = 1;
@@ -174,6 +176,7 @@ export function createView(ctx: GameContext) {
   }
 
   function drop(id: number, block: Block): void {
+    strip(block);
     world.remove(block.root);
     blocks.delete(id);
   }
@@ -244,10 +247,11 @@ export function createView(ctx: GameContext) {
 
   function sync(tiles: readonly Tile[]): void {
     const present = new Set<number>();
+    const opening = blocks.size === 0;
     let added = 0;
     for (const tile of tiles) {
       present.add(tile.id);
-      const block = blocks.get(tile.id) ?? make(tile, tiles.length > 3 ? added++ * 0.035 : SLIDE * 0.7);
+      const block = blocks.get(tile.id) ?? make(tile, SLIDE * 0.7 + (opening ? added++ * 0.035 : 0));
       if (block.cell !== tile.cell) send(block, tile.cell);
       const level = levelOf(tile.value);
       if (block.next === null && block.level !== level) dress(block, level);
@@ -276,16 +280,14 @@ export function createView(ctx: GameContext) {
 
     if (block.wait > 0) {
       block.wait -= dt;
-      if (block.wait <= 0 && block.fresh) {
-        block.tallSpeed = 9;
-        dust(root.position.x, root.position.z, 7);
-      }
       rig.visible = block.wait <= 0;
-      return;
+      if (!rig.visible) return;
+      dress(block, block.level);
+      block.tallSpeed = 9;
+      dust(root.position.x, root.position.z, 7);
     }
     const step = Math.min(dt, 1 / 40);
     if (reducedMotion()) {
-      rig.visible = true;
       rig.rotation.set(0, 0, 0);
       rig.scale.set(1, stretch, 1);
       return;
@@ -339,10 +341,9 @@ export function createView(ctx: GameContext) {
   }
 
   return {
-    layout(state: State) {
+    layout() {
       const { width, height } = stage.viewport;
       portrait = height > width;
-      if (state.combo.left === 0) hudHeight = stage.insets.top;
       const shown = camera.fov;
       if (ctx.phase === 'menu') {
         camera.fov = FOV.menu;
@@ -359,8 +360,10 @@ export function createView(ctx: GameContext) {
         box.min.set(-edge, 0, -PITCH * 2);
         box.max.set(edge, heightOf(TOP_LEVEL), LOT + 0.26);
         const side = portrait ? -8 : 0;
+        // The refund button stands beside the board there, see style.css.
+        const low = height <= 560 && width >= height * 1.5;
         stage.fit(box, new Vector3(0, 1, portrait ? 0.42 : 0.36), {
-          top: hudHeight - stage.insets.top,
+          bottom: low ? 16 - stage.insets.bottom : 0,
           left: side,
           right: side,
         });
@@ -379,6 +382,14 @@ export function createView(ctx: GameContext) {
         : approach(camera.fov, FOV[menu ? 'menu' : 'play'], 4.5, dt);
       camera.updateProjectionMatrix();
       sync(curr.tiles);
+      // The towers above $1B, before a run can need them.
+      if (
+        blocks.size > 0 &&
+        [...blocks.values()].every((block) => block.wait <= 0) &&
+        models.length <= TOP_LEVEL
+      ) {
+        modelOf(models.length);
+      }
       shove.age = Math.min(1, shove.age + still / 0.16);
       for (const [id, block] of blocks) animate(id, block, still);
       city.update(still, dusk);
