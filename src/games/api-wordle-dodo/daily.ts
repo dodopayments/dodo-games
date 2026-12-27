@@ -1,11 +1,5 @@
 import { WORDS } from './words.ts';
 
-const DAY_MS = 86_400_000;
-
-/** Numbers a calendar day as the player's own clock shows it. Saved streaks and shared results use this number. */
-export const dayIndex = (now: Date) =>
-  Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS);
-
 /** Scatters neighbouring days across the list. Frozen: any change here gives every player a different word. */
 function hashDay(day: number): number {
   let h = (day ^ 0x9e3779b9) >>> 0;
