@@ -30,7 +30,7 @@ export interface GameContext {
   readonly best: number;
   /** Saves a score right away, for games that do not wait for the end of the run. */
   saveBest(score: number): void;
-  /** A list the runtime empties whenever a run starts, so stale taps never leak into it. */
+  /** A list the runtime empties when a run starts, pauses, resumes or ends, so no stale tap acts later. */
   queue<T>(): Queue<T>;
   /** Opens a panel mid-run without stopping the sim. Input to the game stops until `closeDialog`. */
   dialog(spec: MenuSpec): void;
@@ -267,7 +267,6 @@ async function run<S extends BaseState, I, E>(
   }
 
   function reset(): void {
-    for (const queue of queues) queue.length = 0;
     curr = game.create(newSeed());
     prev = structuredClone(curr);
     stepper.reset();
@@ -279,6 +278,7 @@ async function run<S extends BaseState, I, E>(
     phase = next;
     input.active = next === 'playing';
     input.clear();
+    for (const queue of queues) queue.length = 0;
     shell.setPhase(next, game.untimed ?? false);
   }
 
@@ -390,8 +390,8 @@ async function run<S extends BaseState, I, E>(
     game.layout(curr);
   };
   stage.onResize = () => {
-    game.layout(curr);
     makeRoom();
+    game.layout(curr);
   };
   stage.renderer.onDeviceLost = () => {
     renderLost = true;

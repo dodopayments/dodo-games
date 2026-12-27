@@ -166,7 +166,7 @@ for (const game of games) {
       expect(await phase(page)).toBe('paused');
     });
 
-    test('sound and pause buttons work during a run', async ({ context, page }) => {
+    test('sound, pause and back buttons work during a run', async ({ context, page }) => {
       await watch(context, page);
       await open(page, game);
       await start(page, pilot);
@@ -175,6 +175,8 @@ for (const game of games) {
       if (pilot.untimed) return;
       await page.locator('#pause').click();
       await expect(page.locator('#paused')).toBeVisible();
+      await page.getByRole('link', { name: 'Back to the arcade' }).click();
+      await expect(page).toHaveURL('/');
     });
 
     test('touch buttons let go when the finger lifts', async ({ browser }) => {
