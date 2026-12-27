@@ -1,4 +1,4 @@
-import { Box3, type Group, Vector3 } from 'three/webgpu';
+import { Box3, Fog, type Group, Vector3 } from 'three/webgpu';
 import { clay } from '../../engine/materials.ts';
 import { approach, clamp, easeOutCubic, lerp } from '../../engine/math.ts';
 import { Dodo } from '../../engine/models/dodo.ts';
@@ -13,6 +13,9 @@ import { createWeather } from './weather.ts';
 const DODO_SIZE = 0.52;
 /** Middle of the dodo model above its feet. */
 const DODO_MIDDLE = 0.8;
+
+/** Distance the haze is set up for. A camera further back pushes the haze back with it. */
+const HAZE = { from: 14, near: 12.5, far: 62 };
 
 /** Shoulder angle while gliding, in radians from hanging down. */
 const GLIDE = 1;
@@ -76,7 +79,8 @@ export function createView(ctx: GameContext) {
   let time = 0;
   let beat = 0;
   let wing = GLIDE;
-  let width = 1;
+  /** Edges of the picture where the pipes are. */
+  const seen = { left: 0, right: 1 };
 
   /** World height of a y from the rules. */
   const up = (state: State, y: number) => (state.field.h - RULES.ground - y) / PX;
@@ -85,17 +89,28 @@ export function createView(ctx: GameContext) {
     layout(state: State) {
       const w = state.field.w / PX;
       const h = (state.field.h - RULES.ground) / PX;
-      width = w;
+      const { insets, viewport } = stage;
+      const flush = { right: -insets.right };
       if (ctx.phase === 'menu') {
         box.min.set(-0.6, h * 0.16, -0.5);
-        box.max.set(Math.min(w, 4.7), h * 0.9, 0.5);
-        stage.fit(box, new Vector3(-0.42, 0.1, 1));
+        box.max.set(Math.min(w * 0.964, 4.7), h * 0.9, 0.5);
+        stage.fit(box, new Vector3(-0.42, 0.1, 1), flush);
       } else {
-        box.min.set(0, -0.15, -0.3);
-        box.max.set(w, h, 0.3);
-        stage.fit(box, new Vector3(-0.1, 0.05, 1));
+        // Pipes start right at the edge of the picture. What a wide screen has to spare goes to the left.
+        const free = (viewport.width - insets.left) / (viewport.height - insets.top - insets.bottom);
+        const span = Math.max(w, 1.08 * (h + 0.15) * free);
+        box.min.set(w - span, -0.15, -0.3);
+        box.max.set(w - span * 0.036, h, 0.3);
+        stage.fit(box, new Vector3(-0.1, 0.05, 1), flush);
       }
-      stage.shadowArea(new Vector3(w / 2, h * 0.42, -1), Math.max(5, w * 0.62));
+      const area = stage.playArea();
+      const unit = (box.max.x - box.min.x) / (area.right - area.left);
+      seen.left = box.min.x - area.left * unit;
+      seen.right = box.max.x + (viewport.width - area.right) * unit;
+      stage.shadowArea(
+        new Vector3((seen.left + seen.right) / 2, h * 0.42, -1),
+        Math.max(5, (seen.right - seen.left) * 0.6),
+      );
     },
 
     /** A new run starts in the morning, whatever the last one ended in. */
@@ -106,15 +121,21 @@ export function createView(ctx: GameContext) {
       if (moving) time += dt;
       const scroll = lerp(prev.scroll, curr.scroll, alpha) / PX;
       city.scroll(scroll, time);
-      const size = { width: curr.field.w / PX, height: curr.field.h / PX };
+      const size = { width: curr.field.w / PX, height: curr.field.h / PX, ...seen };
       const wind = moving ? dt : 0;
       weather.update(wind, curr, { scroll, time, ...size }, ctx.phase === 'playing');
       city.light(clamp((weather.gloom - 0.35) * 1.5, 0, 1));
+      const { fog } = stage.scene;
+      if (fog instanceof Fog) {
+        const back = Math.max(0, stage.camera.position.z - HAZE.from);
+        fog.near = HAZE.near + back;
+        fog.far = HAZE.far + back;
+      }
 
       const y = lerp(prev.dodo.y, curr.dodo.y, alpha);
       fadeGhosts(curr.tick);
       pipes.sync(prev.pipes, curr.pipes, (model, pipe, before) => {
-        model.place(pipe, before, alpha, curr.field, y);
+        model.place(pipe, before, alpha, curr.field.h, y);
       });
 
       const crashed = curr.phase === 'crashed';
@@ -142,10 +163,6 @@ export function createView(ctx: GameContext) {
       dodo.bounce(-0.5);
     },
     hit: () => dodo.bounce(1.1),
-    /** World width of the field. */
-    get width() {
-      return width;
-    },
     /** World position of the dodo. */
     dodoAt: (state: State) => new Vector3(DODO_X / PX, up(state, state.dodo.y), 0),
     /** World position of the mouth of the upper pipe. */

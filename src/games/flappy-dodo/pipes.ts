@@ -12,22 +12,21 @@ const BODY_R = RULES.pipeWidth / 2 / PX;
 const RIM_R = BODY_R + 0.04;
 const RIM_H = 0.22;
 const BORE_R = 0.27;
-/** Long enough to leave the picture at the top and to stay buried at the bottom. */
-const LENGTH = 15;
-/** Pixels a new pipe flies while its two halves slide into place. */
-const ENTRANCE = 110;
+/** Long enough to leave the picture at the top, even after a wide window turns narrow in the middle of a run. */
+const LENGTH = 24;
 
 const COLORS: Record<PipeMode, { body: string; rim: string; bore: string; bolt: string }> = {
   normal: { body: '#2FC56D', rim: '#1C9A50', bore: '#07331B', bolt: '#D8F5DF' },
-  ghost: { body: '#E3EBFA', rim: '#F8FAFF', bore: '#6D7A99', bolt: '#FFFFFF' },
+  ghost: { body: '#C9D6F7', rim: '#8C9FE6', bore: '#6D7A99', bolt: '#FFFFFF' },
   wiggle_v: { body: '#2C78EE', rim: '#1D55BE', bore: '#0A1D45', bolt: '#D6E6FF' },
   wiggle_h: { body: '#FF9B26', rim: '#DD7410', bore: '#4A2002', bolt: '#FFF0D2' },
   drop: { body: '#EE3F45', rim: '#B9222F', bore: '#3B050B', bolt: '#FFD9D4' },
   chomp: { body: '#9447C9', rim: '#6E2AA3', bore: '#E0406E', bolt: '#EBD3FF' },
 };
 
+/** See-through, all but the rims: those show where the gap is. */
 const ghostSkins = Object.fromEntries(
-  Object.values(COLORS.ghost).map((color) => {
+  [COLORS.ghost.body, COLORS.ghost.bore].map((color) => {
     const skin = ownClay(color, { rough: 0.35, opacity: 0.55 });
     skin.depthWrite = true;
     return [color, skin];
@@ -240,16 +239,14 @@ export class PipeModel extends Group {
   }
 
   /** `now` and `before` are the same pipe one step apart, `alpha` how far between them to draw it. */
-  place(now: Pipe, before: Pipe, alpha: number, field: { w: number; h: number }, dodoY: number): void {
+  place(now: Pipe, before: Pipe, alpha: number, fieldHeight: number, dodoY: number): void {
     const a = edges(before);
     const b = edges(now);
     const mix = (from: number, to: number) => from + (to - from) * alpha;
-    const floor = field.h - RULES.ground;
-    const flown = Math.min(1, (field.w - mix(before.x, now.x)) / ENTRANCE);
-    const late = (1 - flown) ** 2 * 5;
+    const floor = fieldHeight - RULES.ground;
     this.position.x = (mix(a.left, b.left) + RULES.pipeWidth / 2) / PX;
-    this.upper.position.y = (floor - mix(a.top, b.top)) / PX + late;
-    this.lower.position.y = (floor - mix(a.bottom, b.bottom)) / PX - late;
+    this.upper.position.y = (floor - mix(a.top, b.top)) / PX;
+    this.lower.position.y = (floor - mix(a.bottom, b.bottom)) / PX;
     if (this.pupils.length === 0) return;
     const angle = Math.atan2(
       (floor - dodoY) / PX - this.upper.position.y - 0.44,

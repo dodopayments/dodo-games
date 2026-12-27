@@ -1,3 +1,4 @@
+import './style.css';
 import type { Vector3 } from 'three/webgpu';
 import { fieldFor } from '../../engine/field.ts';
 import { clamp } from '../../engine/math.ts';
@@ -104,8 +105,8 @@ void startGame<State, Controls, FlappyEvent>({
 
     /** Floating text by the dodo, shrunk where it would be wider than a phone. */
     const say = (at: Vector3, text: string, color: string, size: number) => {
-      const { left, right } = ctx.stage.playArea();
-      fx.text(at, text, { color, size: Math.min(size, ((right - left) * 1.7) / text.length) });
+      const width = ctx.stage.viewport.width - 32;
+      fx.text(at, text, { color, size: Math.min(size, (width * 1.7) / text.length) });
     };
 
     return {

@@ -30,6 +30,8 @@ export const RULES = {
   warnAt: 280,
   biteAt: 200,
   biteDepth: 35,
+  /** Far past the left edge of the widest picture. */
+  gone: -2000,
   closeCall: 30,
   roomy: 60,
 } as const;
@@ -149,7 +151,7 @@ function fly(state: State, input: Controls, events: FlappyEvent[]): void {
     }
     if (!pipe.passed && edges(pipe).right < DODO_X) passPipe(state, pipe, events);
   }
-  state.pipes = state.pipes.filter((pipe) => pipe.x + RULES.pipeWidth >= -100);
+  state.pipes = state.pipes.filter((pipe) => pipe.x + RULES.pipeWidth >= RULES.gone);
   state.scroll += state.speed;
   moveDodo(state, events);
 }
