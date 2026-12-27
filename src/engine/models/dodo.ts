@@ -37,8 +37,9 @@ export class Dodo extends Group {
   pace = 2.4;
   private phase = 0;
   private readonly rig = group();
-  private readonly body = group([0, 0.62, 0]);
-  private readonly head = group([0.24, 0.5, 0]);
+  /** Clothes go on these two, so that they move along. */
+  readonly body = group([0, 0.62, 0]);
+  readonly head = group([0.24, 0.5, 0]);
   private readonly wings: [Group, Group];
   private readonly legs: [Group, Group];
   private readonly eyes: Mesh[] = [];

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { dailyWord, dayIndex } from './daily.ts';
+import { dayIndex } from '../../engine/day.ts';
+import { dailyWord } from './daily.ts';
 import {
   type Command,
   createRound,

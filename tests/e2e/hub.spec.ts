@@ -43,7 +43,7 @@ const COMBO = [
 test('lists every game, with the idea card last', async ({ context, page }) => {
   const seen = await watch(context, page);
   await openHub(page);
-  await expect(page.locator('.card')).toHaveCount(14);
+  await expect(page.locator('.card')).toHaveCount(GAMES.length);
   await expect(page.locator('#grid > li').last()).toHaveAttribute('id', 'idea');
   await expect(page.locator('#idea a')).toHaveAttribute('href', /discord\.gg\/bYqAp4ayYh/);
   for (const image of await page.locator('.card img').all()) {
@@ -87,7 +87,7 @@ test('search and genre narrow the list together', async ({ context, page }) => {
     await expect(page.locator('#count')).toHaveText(count === 1 ? '1 game' : `${count} games`);
   }
   await page.locator('#genres button[data-genre=""]').click();
-  await expect(page.locator(cards)).toHaveCount(14);
+  await expect(page.locator(cards)).toHaveCount(GAMES.length);
   await expect(page.locator('#idea')).toBeVisible();
 });
 
@@ -120,12 +120,12 @@ test('buttons and arrow keys change the game on the machine', async ({ context, 
   await page.locator('#next').click();
   await expect(page.locator('#pick-title')).toHaveText(title(first + 1));
   await expect(page.locator('#pick-tag')).not.toHaveText("Today's pick");
-  expect(await showing(page)).toBe((first + 1) % 14);
+  expect(await showing(page)).toBe((first + 1) % GAMES.length);
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#pick-title')).toHaveText(title(first - 1));
   await settled(page);
-  expect(await showing(page)).toBe((first + 13) % 14);
+  expect(await showing(page)).toBe((first + GAMES.length - 1) % GAMES.length);
 });
 
 test('the stick, the shuffle button and a swipe change the game, and the screen opens it', async ({
@@ -328,7 +328,7 @@ for (const [width, height] of [
     await page.locator('#receipt button').tap();
     await expect(page.locator('#receipt')).toBeHidden();
     await page.locator('#pick-play').tap();
-    await page.waitForURL(`**/${GAMES[(first + 1) % 14]?.slug}/`);
+    await page.waitForURL(`**/${GAMES[(first + 1) % GAMES.length]?.slug}/`);
     expect(seen.errors).toEqual([]);
     await context.close();
   });
@@ -359,7 +359,7 @@ test('works without scripts', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.locator('.card a')).toHaveCount(14);
+  await expect(page.locator('.card a')).toHaveCount(GAMES.length);
   await expect(page.locator('.hero__poster')).toBeVisible();
   await context.close();
 });
@@ -372,13 +372,13 @@ test('loads and draws @smoke', async ({ context, page }) => {
   expect(seen.errors).toEqual([]);
 });
 
-test('describes all 14 games to search engines', async ({ page }) => {
+test('describes every game to search engines', async ({ page }) => {
   const html = await (await page.request.get('/')).text();
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((match) =>
     JSON.parse(match[1] ?? ''),
   );
   const list = blocks.find((block) => block['@type'] === 'ItemList');
-  expect(list.itemListElement).toHaveLength(14);
+  expect(list.itemListElement).toHaveLength(GAMES.length);
   for (const entry of list.itemListElement) expect(entry.item['@type']).toBe('VideoGame');
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   for (const game of GAMES) expect(sitemap).toContain(`/${game.slug}/</loc>`);

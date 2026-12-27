@@ -1,10 +1,10 @@
 import './style.css';
+import { dayIndex } from '../../engine/day.ts';
 import { pick } from '../../engine/rng.ts';
 import { startGame } from '../../engine/runtime.ts';
 import type { MenuAction, MenuSpec } from '../../engine/shell.ts';
 import { read, write } from '../../engine/storage.ts';
 import { createControls } from './controls.ts';
-import { dayIndex } from './daily.ts';
 import { puzzleName, resultMenu, statsMenu, winsChart } from './results.ts';
 import {
   type Command,
