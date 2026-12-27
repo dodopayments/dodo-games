@@ -50,6 +50,11 @@
   z-index: 7;
 }
 
+/* Both sit over the counter. The toast only repeats the shift's name, so it gives way. */
+.game .overlay:has(.banner) .toasts {
+  visibility: hidden;
+}
+
 /* A button never changes colour, because its colour is the answer. */
 .game .pad.is-down {
   background: var(--pad);
@@ -132,21 +137,77 @@
   white-space: nowrap;
 }
 
-@media (max-width: 380px) {
+@media (max-width: 400px) {
   .game .stat {
     padding-inline: 8px;
   }
+}
+
+@media (max-width: 380px) {
+  .game .stat {
+    padding-inline: 6px;
+  }
 
   .game .stat dd {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
   }
 
   .game .meter {
     width: 112px;
     padding-inline: 7px;
-    font-size: 0.625rem;
   }
 
+  .game .badge {
+    padding-inline: 10px;
+  }
+}
+
+/* A phone on its side has little height to spare: the shop gets it, not the HUD, the buttons or the news. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .game .pad {
+    height: 60px;
+  }
+
+  .game .pad .icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .game .banner {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    bottom: calc(var(--controls-height, 0px) + 8px);
+  }
+
+  .game .banner strong {
+    font-size: 1.625rem;
+    -webkit-text-stroke-width: 7px;
+  }
+
+  .game .banner span {
+    margin-top: 0;
+  }
+}
+
+/* The whole HUD fits in one row from here up, also with a million in revenue. */
+@media (max-height: 560px) and (min-width: 800px) {
+  .game .hud__middle {
+    flex: 1;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+
+  .game .stats {
+    grid-column: auto;
+  }
+
+  .game .stat--extra {
+    display: none;
+  }
+
+  .game .stat,
   .game .badge {
     padding-inline: 10px;
   }
