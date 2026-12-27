@@ -59,7 +59,7 @@ export function labelTexture(text: string, options: LabelOptions = {}): CanvasTe
   });
 }
 
-/** 24x24 path icons shared by HUD buttons and 3D surfaces. */
+/** 24x24 path icons for the HUD. */
 export const ICONS = {
   back: 'M15 5l-7 7 7 7',
   pause: 'M8 5v14M16 5v14',
@@ -95,36 +95,7 @@ export const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-/** Draws a stroked icon centred on a texture. */
-export function iconTexture(
-  name: IconName,
-  options: { color?: string; background?: string; size?: number; caption?: string } = {},
-): CanvasTexture {
-  const { color = '#0d0d0d', background, size = 256, caption } = options;
-  return drawnTexture(['icon', name, color, background, size, caption].join('|'), size, size, (ctx) => {
-    if (background) {
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, size, size);
-    }
-    ctx.save();
-    const scale = (size / 24) * (caption ? 0.6 : 0.84);
-    ctx.translate(size / 2, size * (caption ? 0.42 : 0.5));
-    ctx.scale(scale, scale);
-    ctx.translate(-12, -12);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.lineCap = ctx.lineJoin = 'round';
-    ctx.stroke(new Path2D(ICONS[name]));
-    ctx.restore();
-    if (!caption) return;
-    ctx.fillStyle = color;
-    ctx.textAlign = 'center';
-    ctx.font = `800 ${size * 0.13}px ${FONT}`;
-    ctx.fillText(caption, size / 2, size * 0.86);
-  });
-}
-
-/** The same icons as inline SVG for HTML buttons. */
+/** The icon as inline SVG for HTML buttons. */
 export function iconSvg(name: IconName): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');

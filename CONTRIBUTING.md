@@ -27,13 +27,13 @@ Add an entry to `src/manifest.ts` first. The hub card, page title, link preview,
 | `src/games/<slug>/main.ts`     | Calls `runGame` with the rules, the view, the menu text and the controls                      |
 | `tests/e2e/pilots/<slug>.ts`   | Plays your game with real key, mouse and touch input, so the shared browser tests can test it |
 
-You also need an emblem for the hub's ring in `src/engine/models/props.ts` and a colour for its stand in `src/hub/ring.ts`. Finish with `npm run pictures -- <slug>` to take the card picture.
+Finish with `npm run pictures -- <slug>`, which takes the card picture and the link preview and films the footage for the arcade machine on the hub. Pick its moment in `MOMENTS` in `scripts/pictures.ts` first. Filming needs [ffmpeg](https://ffmpeg.org).
 
 The engine takes care of pausing, the start and game-over screens, saving best scores, sound on and off, analytics, reduced motion and older browsers.
 
 ### A self-contained HTML game
 
-Put the finished files in `public/<slug>/`, with an `index.html`. They are copied to the site unchanged, so the game must bring everything it needs: no files from other folders and nothing from a CDN. Set its title, description and link-preview tags in its own `index.html`. Add its emblem, stand colour and the two pictures `public/assets/images/<slug>.webp` (960x504, under 100 KB) and `public/assets/images/<slug>-og.jpg` (1200x630).
+Put the finished files in `public/<slug>/`, with an `index.html`. They are copied to the site unchanged, so the game must bring everything it needs: no files from other folders and nothing from a CDN. Set its title, description and link-preview tags in its own `index.html`. Add the two pictures `public/assets/images/<slug>.webp` (960x504, under 100 KB) and `public/assets/images/<slug>-og.jpg` (1200x630), and `public/assets/loops/<slug>.mp4` (960x540, six seconds without sound, H.264, under 1 MB).
 
 ## What makes a good Dodo game
 

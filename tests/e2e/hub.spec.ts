@@ -4,18 +4,41 @@ import { watch } from './watch.ts';
 
 const cards = '.card:visible';
 
+type Spot = Parameters<NonNullable<Window['__dodoHub']>['at']>[0];
+
 async function openHub(page: Page, query = ''): Promise<void> {
   await page.goto(`/?quality=medium${query}`);
-  await page.waitForFunction(() => window.__dodoHub !== undefined);
+  await page.waitForFunction(() => window.__dodoHub?.showing());
   await settled(page);
 }
 
 const settled = (page: Page) =>
   expect.poll(() => page.evaluate(() => window.__dodoHub?.settled())).toBe(true);
-const front = (page: Page) => page.evaluate(() => window.__dodoHub?.front() ?? -1);
-const at = (page: Page, index: number) =>
-  page.evaluate((i) => window.__dodoHub?.at(i) ?? { x: 0, y: 0 }, index);
+/** Place in the list of the game on the machine's screen. */
+const showing = async (page: Page) => {
+  const slug = await page.evaluate(() => window.__dodoHub?.showing());
+  return GAMES.findIndex((game) => game.slug === slug);
+};
+const at = (page: Page, spot: Spot) =>
+  page.evaluate((name) => window.__dodoHub?.at(name) ?? { x: 0, y: 0 }, spot);
+const click = async (page: Page, spot: Spot) => {
+  const { x, y } = await at(page, spot);
+  await page.mouse.click(x, y);
+};
 const title = (index: number) => GAMES[(index + GAMES.length) % GAMES.length]?.title ?? '';
+const secrets = (page: Page) => page.locator('#secrets');
+const COMBO = [
+  'ArrowUp',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowLeft',
+  'ArrowRight',
+  'b',
+  'a',
+];
 
 test('lists every game, with the idea card last', async ({ context, page }) => {
   const seen = await watch(context, page);
@@ -88,52 +111,133 @@ test('shows saved bests, including ones from the old site, and what was played l
   await expect(card('dodo-dash').locator('.badge--best')).toHaveCount(0);
 });
 
-test('buttons and arrow keys turn the ring', async ({ context, page }) => {
+test('buttons and arrow keys change the game on the machine', async ({ context, page }) => {
   await watch(context, page);
   await openHub(page);
-  const first = await front(page);
+  const first = await showing(page);
   await expect(page.locator('#pick-title')).toHaveText(title(first));
-  await expect(page.locator('#pick-tag')).toBeVisible();
+  await expect(page.locator('#pick-tag')).toHaveText("Today's pick");
   await page.locator('#next').click();
   await expect(page.locator('#pick-title')).toHaveText(title(first + 1));
-  await expect(page.locator('#pick-tag')).toBeHidden();
-  expect(await front(page)).toBe((first + 1) % 14);
+  await expect(page.locator('#pick-tag')).not.toHaveText("Today's pick");
+  expect(await showing(page)).toBe((first + 1) % 14);
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#pick-title')).toHaveText(title(first - 1));
   await settled(page);
-  expect(await front(page)).toBe((first + 13) % 14);
+  expect(await showing(page)).toBe((first + 13) % 14);
 });
 
-test('a drag spins the ring, a click picks a game, a second click opens it', async ({ context, page }) => {
+test('the stick, the shuffle button and a swipe change the game, and the screen opens it', async ({
+  context,
+  page,
+}) => {
   await watch(context, page);
   await openHub(page);
-  const first = await front(page);
-  const start = await at(page, first);
-  await page.mouse.move(start.x, start.y);
+  const first = await showing(page);
+  const stick = await at(page, 'stick');
+  await page.mouse.move(stick.x, stick.y);
   await page.mouse.down();
-  await page.mouse.move(start.x - 160, start.y, { steps: 8 });
-  await page.mouse.move(start.x - 320, start.y, { steps: 8 });
+  await page.mouse.move(stick.x + 50, stick.y, { steps: 4 });
   await page.mouse.up();
-  await settled(page);
-  const dragged = await front(page);
-  expect(dragged).not.toBe(first);
-  await expect(page.locator('#pick-title')).toHaveText(title(dragged));
+  await expect(page.locator('#pick-title')).toHaveText(title(first + 1));
 
-  const side = (dragged + 1) % 14;
-  const beside = await at(page, side);
-  await page.mouse.click(beside.x, beside.y);
-  await expect(page.locator('#pick-title')).toHaveText(title(side));
-  await settled(page);
-  expect(await front(page)).toBe(side);
+  const screen = await at(page, 'screen');
+  await page.mouse.move(screen.x, screen.y);
+  await page.mouse.down();
+  await page.mouse.move(screen.x + 120, screen.y, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('#pick-title')).toHaveText(title(first));
 
-  const chosen = await at(page, side);
-  await page.mouse.click(chosen.x, chosen.y);
-  await page.waitForURL(`**/${GAMES[side]?.slug}/`);
-  expect(await page.evaluate(() => localStorage.getItem('dodo_last_played'))).toBe(GAMES[side]?.slug);
+  await click(page, 'shuffle');
+  await expect(page.locator('#pick-title')).not.toHaveText(title(first));
+  await settled(page);
+  const chosen = GAMES[await showing(page)]?.slug ?? '';
+  await click(page, 'screen');
+  await page.waitForURL(`**/${chosen}/`);
+  expect(await page.evaluate(() => localStorage.getItem('dodo_last_played'))).toBe(chosen);
 });
 
-test('the ring rests while the tab is hidden or it is scrolled away', async ({ context, page }) => {
+test('the play button on the machine opens the game', async ({ context, page }) => {
+  await watch(context, page);
+  await openHub(page);
+  const chosen = GAMES[await showing(page)]?.slug ?? '';
+  await click(page, 'play');
+  await page.waitForURL(`**/${chosen}/`);
+});
+
+test('secrets can be typed: a receipt, the lights and the sign', async ({ context, page }) => {
+  const seen = await watch(context, page);
+  await openHub(page);
+  await expect(secrets(page)).toContainText('hides 4 secrets');
+  await page.locator('#search').pressSequentially('coin');
+  await expect(page.locator('#receipt')).toBeHidden();
+  await page.locator('#search').blur();
+
+  await page.keyboard.type('coin');
+  await expect(page.locator('#receipt')).toContainText('1 x Procrastination');
+  await page.keyboard.type('coin');
+  await expect(page.locator('#receipt')).toContainText('2 x Procrastination');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#receipt')).toBeHidden();
+
+  await page.keyboard.type('dodo');
+  await expect.poll(() => page.evaluate(() => window.__dodoHub?.lit())).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__dodoHub?.lit())).toBe(false);
+  await page.keyboard.type('sign');
+  await expect.poll(() => page.evaluate(() => window.__dodoHub?.sign())).toBe('Do Games');
+  await expect.poll(() => page.evaluate(() => window.__dodoHub?.sign())).toBe('Dodo Games');
+  await expect(secrets(page)).toHaveText('3 of 4 secrets found.');
+  await page.reload();
+  await expect(secrets(page)).toHaveText('3 of 4 secrets found.');
+  expect(seen.errors).toEqual([]);
+});
+
+test('secrets can be clicked on the machine', async ({ context, page }) => {
+  await watch(context, page);
+  await openHub(page);
+  await click(page, 'coin');
+  await expect(page.locator('#receipt')).toBeVisible();
+  await page.locator('#receipt button').click();
+  await expect(page.locator('#receipt')).toBeHidden();
+  await click(page, 'sign');
+  await expect(secrets(page)).toHaveText('2 of 4 secrets found.');
+  // Nothing is there to catch until the eyes come out.
+  await expect
+    .poll(async () => {
+      await click(page, 'dodo');
+      return page.evaluate(() => window.__dodoHub?.lit());
+    })
+    .toBe(true);
+  await expect(secrets(page)).toHaveText('3 of 4 secrets found.');
+});
+
+test('the old ten-move code starts a hidden game that can be played, lost, retried and left', async ({
+  context,
+  page,
+}) => {
+  await watch(context, page);
+  await openHub(page);
+  const first = await showing(page);
+  for (const key of COMBO) await page.keyboard.press(key);
+  const run = () => page.evaluate(() => window.__dodoHub?.runway() ?? null);
+  await expect.poll(run).not.toBeNull();
+  await page.keyboard.press('Space');
+  await expect.poll(async () => (await run())?.y ?? 0).toBeLessThan(0);
+  await expect.poll(async () => (await run())?.over, { timeout: 20_000 }).toBe(true);
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('Space');
+      return (await run())?.over;
+    })
+    .toBe(false);
+  await page.keyboard.press('Escape');
+  await expect.poll(run).toBeNull();
+  expect(await showing(page)).toBe(first);
+  await expect(secrets(page)).toHaveText('1 of 4 secrets found.');
+});
+
+test('the machine rests while the tab is hidden or it is scrolled away', async ({ context, page }) => {
   await watch(context, page);
   await openHub(page);
   const frames = () => page.evaluate(() => window.__dodoHub?.frames() ?? 0);
@@ -211,12 +315,20 @@ for (const [width, height] of [
     await openHub(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await expect(page.locator('#pick-play')).toBeInViewport({ ratio: 1 });
-    const side = ((await front(page)) + 1) % 14;
-    const { x, y } = await at(page, side);
-    await page.touchscreen.tap(x, y);
-    await expect(page.locator('#pick-title')).toHaveText(title(side));
+    const first = await showing(page);
+    const tap = async (spot: Spot) => {
+      const { x, y } = await at(page, spot);
+      await page.touchscreen.tap(x, y);
+    };
+    const stick = await at(page, 'stick');
+    await page.touchscreen.tap(stick.x + 14, stick.y);
+    await expect(page.locator('#pick-title')).toHaveText(title(first + 1));
+    await tap('coin');
+    await expect(page.locator('#receipt')).toBeVisible();
+    await page.locator('#receipt button').tap();
+    await expect(page.locator('#receipt')).toBeHidden();
     await page.locator('#pick-play').tap();
-    await page.waitForURL(`**/${GAMES[side]?.slug}/`);
+    await page.waitForURL(`**/${GAMES[(first + 1) % 14]?.slug}/`);
     expect(seen.errors).toEqual([]);
     await context.close();
   });

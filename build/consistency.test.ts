@@ -18,6 +18,10 @@ describe.each(GAMES.map((game) => [game.slug, game] as const))('%s', (slug, game
     expect(fs.existsSync(file(`public/assets/images/${slug}-og.jpg`))).toBe(true);
   });
 
+  it('has footage for the screen on the home page', () => {
+    expect(fs.statSync(file(`public/assets/loops/${slug}.mp4`)).size).toBeLessThan(1_000_000);
+  });
+
   it('is listed in the README', () => {
     const readme = fs.readFileSync(file('README.md'), 'utf8');
     expect(readme).toContain(`[${game.title}](https://games.dodopayments.com/${slug}/)`);
