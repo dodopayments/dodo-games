@@ -1,0 +1,153 @@
+/* Everything in one row leaves more height to the picture. */
+.game .hud__middle {
+  position: relative;
+  flex-flow: row wrap;
+  justify-content: center;
+}
+
+.game .meters {
+  flex-wrap: nowrap;
+}
+
+.game .lives {
+  min-height: 44px;
+  border-radius: 14px;
+}
+
+/* Receipts. An empty one is an outline. */
+.game .lives + .lives {
+  color: #ffc93c;
+}
+
+/* A second line in one stat would make the bar taller, which moves the camera in the middle of a run. */
+.game .stat dt,
+.game .stat dd {
+  white-space: nowrap;
+}
+
+@media (max-width: 430px) {
+  .game .stat {
+    padding-inline: 7px;
+  }
+}
+
+/* Hangs below the bar, so the picture does not jump when it comes and goes. */
+.game .badge {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.is-late .stat:has(#clock) {
+  background: var(--danger);
+}
+
+.is-late .stat:has(#clock) dt {
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-late #clock {
+    animation: hurry 1s infinite;
+  }
+}
+
+@keyframes hurry {
+  0% {
+    transform: scale(1.14);
+  }
+
+  40% {
+    transform: none;
+  }
+}
+
+/* The jump button is the one that is held. */
+.game .pad {
+  align-content: center;
+  min-width: 68px;
+  height: 68px;
+}
+
+.game .pad[data-code="Space"] {
+  min-width: 96px;
+}
+
+/* The dodo runs above the panel, and three levels with their notes would leave it no room. */
+@media (max-width: 720px) and (max-height: 720px) {
+  .game .choice small {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  /* Between the buttons instead of above them, where the dodo runs. */
+  .game .toasts {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .game .banner {
+    top: 19%;
+  }
+
+  .game .banner strong {
+    font-size: 2.25rem;
+  }
+
+  .game .banner span {
+    margin-top: 6px;
+  }
+}
+
+.curtain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.fade {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+}
+
+/* The card is wider than the screen, so that its round corners pass by outside of it. */
+.swipe {
+  position: absolute;
+  inset: -12vmax -22vmax;
+  visibility: hidden;
+  border-radius: 9vmax;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.swipe::before {
+  position: absolute;
+  inset: 20vmax 0 auto;
+  height: 7vmax;
+  background: var(--ink);
+  content: "";
+}
+
+.swipe__text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 10px;
+  place-content: center;
+  text-align: center;
+}
+
+.swipe__text strong {
+  font-size: clamp(2.5rem, 9vw, 7rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.swipe__text span {
+  font-weight: 700;
+}

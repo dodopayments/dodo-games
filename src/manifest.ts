@@ -248,6 +248,21 @@ export const GAMES = [
       'currency game, exchange rate quiz, mental maths game, daily challenge, 3d browser game, dodo games',
     schemaGenre: ['Puzzle', 'Educational'],
   },
+  {
+    slug: 'super-dodo',
+    title: 'Super Dodo',
+    fullTitle: 'Super Dodo',
+    gameName: 'Super Dodo',
+    hook: "Carry the day's payments to the bank before the cut-off. Hold jump to glide.",
+    genre: 'Action',
+    released: '2026-12-27',
+    description:
+      "Super Dodo - Put on the cape and carry the day's payments from the checkout to the bank before the cut-off. Glide between rooftops, bop fraud bots and dodge chargebacks in this 3D platformer by Dodo Payments.",
+    social:
+      "Carry the day's payments to the bank before the cut-off. Glide over rooftops, slip past laser gates, bop fraud bots and leave the chargebacks alone.",
+    keywords: 'super dodo, platform game, 3d platformer, gliding game, 3d browser game, dodo games',
+    schemaGenre: ['Platformer', 'Action'],
+  },
 ] as const satisfies readonly GameEntry[];
 
 export type Slug = (typeof GAMES)[number]['slug'];
