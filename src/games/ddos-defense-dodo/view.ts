@@ -1,4 +1,4 @@
-import { Box3, Color, Group, Vector3 } from 'three/webgpu';
+import { Box3, Color, Fog, Group, Vector3 } from 'three/webgpu';
 import { clay, INK, LIME } from '../../engine/materials.ts';
 import { approach, clamp, damp, easeOutCubic, lerp, TAU } from '../../engine/math.ts';
 import { cone, group, part, roundedBox, torus } from '../../engine/models/shapes.ts';
@@ -6,12 +6,21 @@ import { reducedMotion } from '../../engine/motion.ts';
 import { Pool } from '../../engine/pool.ts';
 import { pickTarget, pointerOnPlane, type Target, toScreen } from '../../engine/project.ts';
 import type { GameContext } from '../../engine/runtime.ts';
-import { BOT_COLORS, BotModel, botMiddle, botRadius } from './bots.ts';
+import { BOT_COLORS, BotModel, botMiddle, botRadius, drawnDistance } from './bots.ts';
 import { Core } from './core.ts';
 import { Defenses } from './defenses.ts';
 import { bolt, Effects } from './effects.ts';
 import { buildGround, type Ground, groundFor, rimMaterial } from './plate.ts';
-import { type Bot, type DefenseEvent, damageStage, honeypotOf, type Shot, type State, UNIT } from './sim.ts';
+import {
+  type Bot,
+  type BotKind,
+  type DefenseEvent,
+  damageStage,
+  honeypotOf,
+  type Shot,
+  type State,
+  UNIT,
+} from './sim.ts';
 import { World } from './world.ts';
 
 const UP = new Vector3(0, 1, 0);
@@ -21,9 +30,8 @@ const SPLIT_SECONDS = 0.5;
 const DANGER = '#FF4757';
 /** Height of the HUD with the combo badge showing. Always kept free, so the badge never moves the camera. */
 const HUD_ROOM = 152;
-/** How far the engine slides the scene aside for a side panel, and the width below which panels are sheets. */
-const PANEL_SLIDE = 252;
-const SHEET_BELOW = 750;
+/** A phone held sideways, where style.css puts the whole HUD in one row. */
+const sideways = matchMedia('(max-height: 560px) and (orientation: landscape)');
 
 /** Four corner brackets around a target, dark with a lime inlay so they read on the pale plate. */
 function brackets(): Group {
@@ -90,6 +98,7 @@ export function createView(ctx: GameContext) {
   cursor.visible = marker.visible = arrow.visible = false;
   scene.add(world, core, defenses, effects, bots, shots, cursor, marker, arrow);
 
+  const haze = scene.fog instanceof Fog ? { fog: scene.fog, near: scene.fog.near, far: scene.fog.far } : null;
   const rim = rimMaterial();
   const lime = new Color(LIME);
   const danger = new Color(DANGER);
@@ -111,22 +120,40 @@ export function createView(ctx: GameContext) {
   let marked: number | null = null;
   let headroom = HUD_ROOM;
 
+  /** The spot a bot stands on as drawn right now. */
+  const spotOf = (bot: Bot, out = at) => {
+    const model = bots.get(bot.id);
+    if (model) return out.copy(model.position);
+    return out.set(bot.x / UNIT, ground.height(bot.x / UNIT, bot.y / UNIT), bot.y / UNIT);
+  };
+
   /** Middle of a bot as drawn right now. */
   const middleOf = (bot: Bot, out = at) => {
-    const model = bots.get(bot.id);
-    if (model) out.copy(model.position);
-    else out.set(bot.x / UNIT, ground.height(bot.x / UNIT, bot.y / UNIT), bot.y / UNIT);
-    out.y += botMiddle(bot.kind);
+    spotOf(bot, out).y += botMiddle(bot.kind);
     return out;
   };
 
-  function* pickable(state: State): Generator<Target<number>> {
-    for (const bot of state.bots) {
-      yield { id: bot.id, position: middleOf(bot, spot), radius: botRadius(bot.kind) };
-    }
+  /** How many times further from the core a bot at this distance is drawn. */
+  const stretch = (kind: BotKind, distance: number) =>
+    drawnDistance(kind, distance, core.front) / Math.max(distance, 0.01);
+
+  const target = (bot: Bot, radius: number): Target<number> => ({
+    id: bot.id,
+    position: middleOf(bot, spot),
+    radius,
+  });
+
+  function* middles(bots: Bot[]): Generator<Target<number>> {
+    for (const bot of bots) yield target(bot, 0);
   }
 
-  const botAt = (state: State, x: number, y: number) => pickTarget(stage, x, y, pickable(state), TAP_SLACK);
+  /** Of the bots a tap can reach, the one whose middle is nearest, so a big bot never hides a small one. */
+  function botAt(state: State, x: number, y: number): number | null {
+    const near = state.bots.filter(
+      (bot) => pickTarget(stage, x, y, [target(bot, botRadius(bot.kind))], TAP_SLACK) !== null,
+    );
+    return pickTarget(stage, x, y, middles(near), Infinity);
+  }
 
   function furnish(state: State): void {
     const key = `${state.field.w}x${state.field.h}`;
@@ -141,8 +168,11 @@ export function createView(ctx: GameContext) {
   }
 
   function placeBot(model: BotModel, bot: Bot, before: Bot, alpha: number, dt: number): void {
-    const x = lerp(before.x, bot.x, alpha) / UNIT;
-    const z = lerp(before.y, bot.y, alpha) / UNIT;
+    let x = lerp(before.x, bot.x, alpha) / UNIT;
+    let z = lerp(before.y, bot.y, alpha) / UNIT;
+    const further = stretch(bot.kind, Math.hypot(x, z));
+    x *= further;
+    z *= further;
     const birth = born.get(bot.id) ?? { at: time, from: null, drawn: false };
     const fresh = !birth.drawn;
     birth.drawn = true;
@@ -328,17 +358,16 @@ export function createView(ctx: GameContext) {
       const wide = w >= h;
       const down = wide ? new Vector3(0, 0.79, 0.62) : new Vector3(0, 0.86, 0.5);
       headroom = Math.max(headroom, stage.insets.top);
-      const room = { top: headroom - stage.insets.top };
+      const room = { top: sideways.matches ? 0 : headroom - stage.insets.top };
       if (ctx.phase === 'menu') {
         box.min.set(-3.4, 0, -2.2);
         box.max.set(3.4, 3, 2.2);
         stage.fit(box, new Vector3(-0.5, 0.42, 1));
       } else if (state.phase === 'shop') {
         const pot = honeypotOf({ field: state.field, levels: { ...state.levels, honeypot: 1 } });
-        const beside = stage.viewport.width > SHEET_BELOW ? PANEL_SLIDE : 0;
         box.min.set(-3, 0, -4.5);
         box.max.set(Math.min(w, (pot?.x ?? 0) / UNIT + 1.8), 1.6, 5);
-        stage.fit(box, down, { ...room, left: beside, right: beside });
+        stage.fit(box, down, { ...room, left: stage.slide.x, right: stage.slide.x });
       } else {
         box.min.set(-w, -0.9, -h);
         box.max.set(w, 0.5, h);
@@ -351,38 +380,30 @@ export function createView(ctx: GameContext) {
     react(event: DefenseEvent, live: boolean) {
       switch (event.type) {
         case 'hurt': {
-          bots.get(event.bot.id)?.hurt();
-          const x = event.bot.x / UNIT;
-          const z = event.bot.y / UNIT;
-          burstOf(event.bot, event.bot.kind === 'boss' ? 0.5 : 0.8);
-          effects.ring(
-            at.set(x, ground.height(x, z), z),
-            BOT_COLORS[event.bot.kind],
-            botRadius(event.bot.kind) * 1.7,
-          );
-          if (event.by === 'player') core.lookAtSpot(x, z);
+          const { bot, by } = event;
+          bots.get(bot.id)?.hurt();
+          burstOf(bot, bot.kind === 'boss' ? 0.5 : 0.8);
+          effects.ring(spotOf(bot), BOT_COLORS[bot.kind], botRadius(bot.kind) * 1.7);
+          if (by === 'player') core.lookAtSpot(at.x, at.z);
           break;
         }
         case 'pop': {
           const { bot, by } = event;
           const model = bots.get(bot.id);
-          const x = bot.x / UNIT;
-          const z = bot.y / UNIT;
-          const y = ground.height(x, z);
           if (model) effects.squash(bot.kind, model.position, model.rotation.y);
           burstOf(bot, bot.kind === 'boss' ? 5 : bot.kind === 'tank' ? 2 : 1);
-          effects.ring(at.set(x, y, z), BOT_COLORS[bot.kind], 0.9 + botRadius(bot.kind) * 2.4);
+          effects.ring(spotOf(bot), BOT_COLORS[bot.kind], 0.9 + botRadius(bot.kind) * 2.4);
+          if (by === 'player') core.lookAtSpot(at.x, at.z);
           if (bot.kind === 'boss') {
-            effects.ring(at.set(x, y, z), LIME, 6);
-            fx.confetti(at.set(x, 1.6, z), 50, 5);
+            effects.ring(at, LIME, 6);
+            fx.confetti(at.setY(1.6), 50, 5);
           }
-          if (by === 'player') core.lookAtSpot(x, z);
           if (by === 'honeypot') defenses.swallow();
           born.delete(bot.id);
           break;
         }
         case 'split': {
-          const from = new Vector3(event.bot.x / UNIT, 0, event.bot.y / UNIT);
+          const from = spotOf(event.bot, new Vector3()).setY(0);
           for (const id of event.children) born.set(id, { at: time, from, drawn: false });
           break;
         }
@@ -471,9 +492,16 @@ export function createView(ctx: GameContext) {
         const target = curr.bots.find((bot) => bot.id === shot.target);
         const done = Math.hypot(x, z);
         const left = target ? Math.hypot(target.x / UNIT - x, target.y / UNIT - z) : 0;
-        object.position.set(x, lerp(2.1, 0.5, done / Math.max(0.01, done + left)), z);
+        const further = target ? stretch(target.kind, Math.hypot(target.x, target.y) / UNIT) : 1;
+        object.position.set(x * further, lerp(2.1, 0.5, done / Math.max(0.01, done + left)), z * further);
         object.rotation.y = target ? Math.atan2(target.x - shot.x, target.y - shot.y) : 0;
       });
+      if (haze) {
+        // Turning the screen mid-run moves the camera far back. The haze has to stay behind the plate.
+        const back = Math.max(0, stage.camera.position.length() + 4 - haze.near);
+        haze.fog.near = haze.near + back;
+        haze.fog.far = haze.far + back;
+      }
       drawPointers(curr, moving);
       if (moving > 0) smoulder(curr, moving);
 
