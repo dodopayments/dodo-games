@@ -9,6 +9,20 @@ const SLIPS = [0, 4, -4, 8, -8];
 /** How far off the middle to aim, calmest first. Going from a high gap to a low one means cutting the corner. */
 const AIMS = [0, 22, -22, 44, -44, 66, -66];
 
+/**
+ * A state to try things out on, without the pipes left behind. Every plan needs dozens of these, and
+ * structuredClone takes many times as long.
+ */
+function trialOf(state: State): State {
+  const near = state.pipes.filter((pipe) => pipe.x > DODO_X - RULES.pipeEvery);
+  return {
+    ...state,
+    rng: { ...state.rng },
+    dodo: { ...state.dodo },
+    pipes: near.map((pipe) => ({ ...pipe })),
+  };
+}
+
 function nextPipe(state: State): Pipe | undefined {
   return state.pipes.find((pipe) => edges(pipe).right + HIT_R > DODO_X);
 }
@@ -32,7 +46,7 @@ function flapAt(state: State, aim: number): boolean {
 
 /** Steps the dodo lives if it aims `aim` px off the middle of the next gap and dead centre after that. */
 function lives(state: State, aim: number, slip: number): number {
-  const trial = structuredClone(state);
+  const trial = trialOf(state);
   trial.dodo.y += slip;
   const target = nextPipe(trial)?.id;
   for (let i = 0; i < HORIZON; i++) {
@@ -48,9 +62,7 @@ function lives(state: State, aim: number, slip: number): number {
  * would not work out. `lag` is how many steps pass before a flap decided now takes effect.
  */
 export function autoplay(state: State, lag = 0): Controls {
-  const soon = structuredClone(state);
-  // Pipes left behind stay in the picture for a while, but copying them for every plan is slow.
-  soon.pipes = soon.pipes.filter((pipe) => pipe.x > DODO_X - RULES.pipeEvery);
+  const soon = trialOf(state);
   for (let i = 0; i < lag; i++) step(soon, { flap: false });
   if (soon.phase === 'crashed') return { flap: state.dodo.y > RULES.margin };
   let best = 0;
