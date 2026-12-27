@@ -129,7 +129,7 @@ void startGame<State, Payment[], RushEvent>({
 
     return {
       menu: () => ({
-        body: "The queue is filling up. Read the front customer's payment method and hit the matching key before their patience runs out. VIPs pay triple. Ten in a row settles the whole queue.",
+        body: "The queue is filling up. Read the front customer's payment method and hit the matching button before their patience runs out. VIPs pay triple. Ten in a row settles the whole queue.",
         start: 'Open the shop',
         facts:
           ctx.best > 0
@@ -150,6 +150,7 @@ void startGame<State, Payment[], RushEvent>({
         attract = createPlayer();
         announced = 0;
         padFor('upi')?.classList.remove('is-new');
+        view.reset();
         return createState(seed);
       },
       read: () => answers.take(),

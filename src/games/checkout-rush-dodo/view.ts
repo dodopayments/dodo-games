@@ -34,19 +34,22 @@ const LINE: { wide: Spot[]; tall: Spot[] } = {
 /** The mats warm up towards the end of the line: a customer on the last one means the shop is full. */
 const MATS = ['#F6E9CF', '#F6E9CF', '#F6E9CF', '#F3BC70', '#EC8274'] as const;
 const FULL = '#FF3B2F';
-const EXIT: Spot = [-9, -0.4];
+/** Out of the picture on the left, through the gap between the shelves and the counter. */
+const EXIT: Spot = [-11, 0.85];
 /** The next customer sets off from the door this long before they join the line, in milliseconds. */
 const LEAD = 950;
 /** The shop's soft light, which an Instant Settlement warms up for a moment. */
 export const LIGHT = { sky: '#FFF1DA', intensity: 1.15 } as const;
 /** On shorter walks, like moving up one place, people keep facing the till. */
 const FACING = 2.4;
+/** Seconds after an Instant Settlement before the line's places are free. */
+const CLEARED = 0.8;
 /** Units per second. */
 const WALK = { min: 2.6, max: 11, happy: 6.5, cross: 7.5 } as const;
 
 /** One person's walk through the shop, in floor coordinates. */
 interface Walker {
-  id: number;
+  person: Person;
   x: number;
   z: number;
   speed: number;
@@ -125,7 +128,8 @@ export function createView(ctx: GameContext) {
     lookOf,
   );
   scene.add(people);
-  const walkers = new WeakMap<Person, Walker>();
+  /** By customer number. */
+  const walkers = new Map<number, Walker>();
   // Everyone is built up front, so nobody's first visit costs a frame.
   const cast = Array.from({ length: LOOKS.length + 4 }, (_, i) => newcomer(i + 1, i >= LOOKS.length));
   people.sync(cast, cast, (person, visitor) => person.pose({ ...visitor, front: true, speed: 0 }, 0));
@@ -164,14 +168,13 @@ export function createView(ctx: GameContext) {
 
   const doorstep = (): Spot => (line === LINE.tall ? [2.75, -6.6] : [DOOR.x + 0.3, WALL_Z + 2.2]);
 
-  function enter(walker: Walker, visitor: Visitor, state: State): void {
-    walker.id = visitor.id;
-    walker.speed = 0;
-    walker.turn = 0;
+  function enter(id: number, person: Person): Walker {
     // The first customer is already at the till when the shop opens.
-    const [x, z] = state.tick < 2 ? spot(0) : entrance();
-    walker.x = x;
-    walker.z = z;
+    const [x, z] = id === 1 ? spot(0) : entrance();
+    const walker = { person, x, z, speed: 0, turn: 0 };
+    walkers.set(id, walker);
+    person.reset();
+    return walker;
   }
 
   /** Moves towards a spot, brisk when it is far and easing in at the end. */
@@ -189,6 +192,15 @@ export function createView(ctx: GameContext) {
     walker.turn += (heading - walker.turn) * (1 - Math.exp(-12 * dt));
   }
 
+  /**
+   * Nobody may walk out through the people still in line. On wide screens the line runs back and to the right, so
+   * going straight left passes behind it. On tall ones the next in line always comes from the other side.
+   */
+  function wayOut({ x, z }: Walker): Spot {
+    if (line === LINE.tall) return [x < 0 ? -9 : 9, z];
+    return x > -2 ? [EXIT[0], z] : EXIT;
+  }
+
   const coinGoal = new Vector3();
 
   /** Middle of the payment a visitor is holding, or was holding when they left. */
@@ -201,26 +213,40 @@ export function createView(ctx: GameContext) {
   return {
     layout,
 
-    render(prev: State, curr: State, alpha: number, dt: number) {
-      people.sync(visitors(prev), visitors(curr), (person, visitor, before) => {
-        let walker = walkers.get(person);
-        if (!walker) {
-          walker = { id: 0, x: 0, z: 0, speed: 0, turn: 0 };
-          walkers.set(person, walker);
-        }
-        if (walker.id !== visitor.id) {
-          enter(walker, visitor, curr);
+    /** Customer numbers start over with every run, so nobody may carry on where the last run's namesake stood. */
+    reset(): void {
+      people.sync([], [], () => {});
+      walkers.clear();
+    },
+
+    render(prev: State, curr: State, alpha: number, passed: number) {
+      // The rules stand still while paused, so whoever is halfway through a jump or a walk has to as well.
+      const dt = ctx.phase === 'paused' ? 0 : passed;
+      const cheering = curr.leaving.some(({ mood, seconds }) => mood === 'settled' && seconds < CLEARED);
+      const present = visitors(curr);
+      // A new stage brings more VIPs, which can make one of somebody already held up at the door.
+      people.sync(
+        [],
+        present.filter(({ id, vip }) => people.get(id)?.vip === vip),
+        () => {},
+      );
+      people.sync(visitors(prev), present, (person, visitor, before) => {
+        const walker = walkers.get(visitor.id) ?? enter(visitor.id, person);
+        if (walker.person !== person) {
+          walker.person = person;
           person.reset();
         }
         const { mood, place, seconds } = visitor;
         // Nobody can join a full queue. They stand at the door until there is room.
-        const goal = place < RULES.queue ? spot(place) : doorstep();
+        let goal = place < RULES.queue ? spot(place) : doorstep();
+        // Nor do they push through people still cheering about a settlement.
+        if (cheering) goal = walker.z < doorstep()[1] ? doorstep() : [walker.x, walker.z];
         if (mood === 'waiting' || mood === 'arriving') walk(walker, goal, WALK.min, WALK.max, dt);
-        else if (mood === 'lost') walk(walker, EXIT, WALK.cross, WALK.cross, dt);
+        else if (mood === 'lost') walk(walker, wayOut(walker), WALK.cross, WALK.cross, dt);
         else {
           // A served customer clears the counter at once. After a settlement everybody cheers on the spot first.
           const pace = WALK.happy * clamp((seconds - (mood === 'settled' ? 0.36 : -0.1)) / 0.3, 0, 1);
-          walk(walker, EXIT, pace, pace, dt);
+          walk(walker, wayOut(walker), pace, pace, dt);
         }
         person.position.set(walker.x, 0, walker.z);
         person.rotation.y = walker.turn;

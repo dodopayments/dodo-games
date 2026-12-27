@@ -3,6 +3,8 @@ import {
   charge,
   createState,
   elapsedMs,
+  nextArrival,
+  nextIsVip,
   PAYMENTS,
   type Payment,
   patienceDrain,
@@ -212,6 +214,17 @@ describe('Checkout Rush opening hours', () => {
     [0.08, 0.11, 0.14, 0.17, 0.2].forEach((odds, stage) => {
       expect(vipChance(stage)).toBeCloseTo(odds, 10);
     });
+  });
+
+  it('shows who comes in next as they will be, also when the stage changes on their way in', () => {
+    const state = quiet({});
+    state.tick = 21.2 * 60;
+    state.lastSpawn = 20_600;
+    state.next = { pays: 0, vip: 0.095 };
+    expect(nextArrival(state)).toBeLessThan(1700);
+    expect(nextIsVip(state)).toBe(true);
+    const arrival = runTo(state, 23_000).find((e) => e.type === 'arrive');
+    expect(arrival).toMatchObject({ vip: true });
   });
 
   it('changes stage every 22 s, up to the 4th', () => {

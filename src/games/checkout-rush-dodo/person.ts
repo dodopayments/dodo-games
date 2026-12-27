@@ -41,6 +41,7 @@ const HELD = { waiting: 0.76, front: 1.12 } as const;
 
 /** Low-poly shopper about 1.75 units tall, feet at y = 0, facing +z, holding a payment overhead. */
 export class Person extends Group {
+  readonly vip: boolean;
   private readonly figure = group([0, 0, 0], this);
   private readonly torso = group([0, 0.86, 0], this.figure);
   private readonly head = group([0, 0.6, 0.02], this.torso);
@@ -67,6 +68,7 @@ export class Person extends Group {
 
   constructor(look: Look, vip: boolean) {
     super();
+    this.vip = vip;
     const { figure, torso, head } = this;
     this.tall = look.tall;
     figure.scale.set(look.wide * look.tall, look.tall, look.wide * look.tall);

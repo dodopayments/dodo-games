@@ -100,10 +100,12 @@ export const patienceDrain = (vip: boolean, stage: number) =>
 export const charge = (combo: number) =>
   combo > 0 && combo % RULES.settleCombo === 0 ? RULES.settleCombo : combo % RULES.settleCombo;
 
-/** Whoever is walking up to the queue: a VIP can be told from afar, their payment cannot. */
-export const nextIsVip = (state: State) => state.next.vip < vipChance(state.stage);
-/** Milliseconds until that customer joins, if there is room. */
+const stageAt = (ms: number) => Math.min(RULES.maxStage, Math.floor(ms / RULES.stageMs));
+/** Milliseconds until the next customer joins, if there is room. */
 export const nextArrival = (state: State) => state.lastSpawn + spawnEvery(state.stage) - elapsedMs(state);
+/** A VIP can be told from afar, their payment cannot. The odds are those of the stage they will join in. */
+export const nextIsVip = (state: State) =>
+  state.next.vip < vipChance(stageAt(elapsedMs(state) + Math.max(0, nextArrival(state))));
 
 const roll = (rng: Rng) => ({ pays: random(rng), vip: random(rng) });
 
@@ -199,7 +201,7 @@ function lose(state: State, customer: Customer, events: RushEvent[]): void {
 
 function runClock(state: State, events: RushEvent[]): void {
   const now = elapsedMs(state);
-  const stage = Math.min(RULES.maxStage, Math.floor(now / RULES.stageMs));
+  const stage = stageAt(now);
   if (stage !== state.stage) {
     state.stage = stage;
     events.push({ type: 'stage', stage });
