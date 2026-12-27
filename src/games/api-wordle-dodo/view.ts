@@ -11,6 +11,10 @@ import { type Mark, RULES, type State } from './sim.ts';
 import { createTray } from './tray.ts';
 
 const FACING_PLAYER = -Math.PI / 2;
+/** A phone held sideways, where style.css puts the keyboard and the stats beside the board. */
+const SIDEWAYS = matchMedia('(max-height: 560px) and (orientation: landscape)');
+/** Room for the back button left of the board there, in CSS pixels. */
+const BACK_ROOM = 48;
 
 export function createView(ctx: GameContext) {
   const { stage, shell } = ctx;
@@ -79,6 +83,9 @@ export function createView(ctx: GameContext) {
       // A panel that leaves too little may cover the empty lower rows.
       const panel = Math.min(shell.menuSize().height - 44, viewport.height * 0.6);
       stage.fit(box, direction, { top: -slide.y, bottom: panel + slide.y - insets.bottom });
+    } else if (SIDEWAYS.matches) {
+      const right = shell.controls.clientWidth - insets.right;
+      stage.fit(box, direction, { top: 12 - insets.top, left: BACK_ROOM, right });
     } else {
       stage.fit(box, direction);
     }
