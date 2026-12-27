@@ -6,7 +6,7 @@ import { Pool } from '../../engine/pool.ts';
 import { pickTarget, pointerOnPlane, type Target as Spot, toScreen } from '../../engine/project.ts';
 import type { GameContext } from '../../engine/runtime.ts';
 import { createArcade } from './arcade.ts';
-import { createCabinet, DECK, HOLE_RADIUS, holeAt, SHELF, TILT } from './cabinet.ts';
+import { createCabinet, DECK, HOLE_RADIUS, holeAt, PITCH, SHELF, TILT } from './cabinet.ts';
 import { Mallet } from './mallet.ts';
 import { HOLES, RULES, type State, type Target, type WhackEvent } from './sim.ts';
 import { TargetModel } from './targets.ts';
@@ -69,6 +69,13 @@ export function createView(ctx: GameContext) {
   const spot = (hole: number, height: number, out = new Vector3()) =>
     deck.localToWorld(holeAt(hole, height, out));
 
+  /** The top of a raised target, which leans back over the hole behind it. */
+  const crown = (hole: number) => {
+    const top = holeAt(hole, 0.84, new Vector3());
+    top.z -= 0.35;
+    return deck.localToWorld(top);
+  };
+
   /** The hole under a pointer. Raised targets can be hit on the head as well as on their hole. */
   function holeUnder(x: number, y: number, state: State): number {
     const spots: Spot<number>[] = [];
@@ -78,6 +85,9 @@ export function createView(ctx: GameContext) {
     for (const target of state.targets) {
       if (target.pose !== 'up') continue;
       spots.push({ id: target.hole, position: spot(target.hole, 0.6), radius: 0.5 });
+      // Payments to be spared count on the card alone, so their tick never blocks a whack at what is behind it.
+      if (target.kind !== 'legit')
+        spots.push({ id: target.hole, position: crown(target.hole), radius: 0.45 });
     }
     return pickTarget(stage, x, y, spots, TOLERANCE) ?? -1;
   }
@@ -106,8 +116,12 @@ export function createView(ctx: GameContext) {
 
   function moveMallet(hovered: number, dt: number): void {
     const point = aim && deckPoint(aim.x, aim.y);
-    if (point) {
-      // Up and to the right of the pointer, so the hole that is about to be hit stays in view.
+    if (point && hovered >= 0) {
+      // Waits over the gap right of the hole it would hit and barely follows the pointer, because anywhere
+      // else the head hides what pops up next door.
+      holeAt(hovered, 0, at);
+      at.set(lerp(at.x, point.x, 0.12) + PITCH.x / 2, 1.25, lerp(at.z, point.z, 0.12) + 0.35);
+    } else if (point) {
       at.set(clamp(point.x, -3.2, 3.2) + 0.75, 1.25, clamp(point.z, -3, 3) + 0.35);
     } else {
       at.copy(parked);

@@ -1,3 +1,4 @@
+import './style.css';
 import { startGame } from '../../engine/runtime.ts';
 import { choose } from './autoplay.ts';
 import { cues } from './cues.ts';
@@ -7,6 +8,8 @@ import { createView } from './view.ts';
 
 /** The height of the combo tag under the score, which the board leaves free even while the tag is hidden. */
 const BADGE_ROOM = 39;
+/** A phone held sideways, where style.css puts the tag beside the score. */
+const sideways = matchMedia('(max-height: 560px) and (orientation: landscape)');
 
 void startGame<State, number[], WhackEvent>({
   slug: 'fraud-whacker-dodo',
@@ -84,7 +87,7 @@ void startGame<State, number[], WhackEvent>({
       step,
       isOver: (state) => state.phase === 'over',
       overDelay: 1.2,
-      layout: () => view.layout(badge ? 0 : BADGE_ROOM),
+      layout: () => view.layout(badge || sideways.matches ? 0 : BADGE_ROOM),
       render: view.render,
       targets: () =>
         Array.from({ length: HOLES }, (_, id) => {
