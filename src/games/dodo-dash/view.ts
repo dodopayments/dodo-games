@@ -1,6 +1,5 @@
 import { color, mix, mx_noise_float, positionWorld, smoothstep, uniform, vec3 } from 'three/tsl';
 import {
-  Box3,
   Color,
   Group,
   InstancedMesh,
@@ -12,7 +11,7 @@ import {
 } from 'three/webgpu';
 import { labelTexture } from '../../engine/labels.ts';
 import { clay, INK, LIME, ownClay } from '../../engine/materials.ts';
-import { approach, smoothstep as ease, lerp, TAU } from '../../engine/math.ts';
+import { approach, clamp, smoothstep as ease, lerp, TAU } from '../../engine/math.ts';
 import { Dodo } from '../../engine/models/dodo.ts';
 import { coin, magnet } from '../../engine/models/props.ts';
 import {
@@ -28,12 +27,20 @@ import {
 import { Pool } from '../../engine/pool.ts';
 import { createRng, type Rng, random, range } from '../../engine/rng.ts';
 import type { GameContext } from '../../engine/runtime.ts';
-import { DODO_H, DODO_W, FIELD_H, GROUND, type Obstacle, type Pickup, RULES, type State } from './sim.ts';
+import { createCamera } from './camera.ts';
+import { DODO_H, DODO_W, type Obstacle, type Pickup, RULES, type State } from './sim.ts';
 
 const ROCK = ['#D9713F', '#C45A33', '#E8935A', '#A94A2E'] as const;
 const DAY_METRES = 900;
 /** Length of the repeating stretch of canyon. */
 const CHUNK = 130;
+/** Length of the repeating belt of clouds. */
+const CLOUD_GAP = 21;
+const CLOUDS = 9;
+/** The model stands this much taller than the box the rules use. Invoices fly higher by it, so a miss looks like one. */
+const HEADROOM = 0.2;
+/** Height of the point the dodo tumbles around after a crash. */
+const MIDDLE = 0.6;
 
 /** Sky, fog and light at four times of day, blended by distance run. */
 const HOURS = [
@@ -237,8 +244,8 @@ function milestoneArch(): { arch: Group; sign: MeshStandardNodeMaterial } {
 
 export function createView(ctx: GameContext) {
   const { stage, fx } = ctx;
-  const { scene } = stage;
-  const world = group([0, 0, 0], scene);
+  const camera = createCamera(ctx);
+  const world = group([0, 0, 0], stage.scene);
 
   const travelled = uniform(0);
   const sand = ownClay('#FFFFFF', { rough: 1 });
@@ -268,8 +275,8 @@ export function createView(ctx: GameContext) {
   const clouds = new Group();
   const puff = clay('#FFFFFF', { rough: 1 });
   const cloudRng = createRng(7);
-  for (let i = 0; i < 9; i++) {
-    const cloud = group([i * 21 - 50, range(cloudRng, 17, 31), range(cloudRng, -74, -58)], clouds);
+  for (let i = 0; i < CLOUDS; i++) {
+    const cloud = group([i * CLOUD_GAP - 50, range(cloudRng, 17, 31), range(cloudRng, -74, -58)], clouds);
     for (let k = 0; k < 4; k++) {
       const size = range(cloudRng, 1.4, 2.9);
       part(
@@ -280,14 +287,21 @@ export function createView(ctx: GameContext) {
       );
     }
   }
-  const softClouds = bake(clouds);
-  world.add(softClouds);
+  const belt = bake(clouds);
+  const nextBelt = belt.clone();
+  nextBelt.position.x = CLOUDS * CLOUD_GAP;
+  const softClouds = new Group();
+  softClouds.add(belt, nextBelt);
+
+  /** Everything far enough away to stay put in the picture when the camera is set up differently. */
+  const heavens = group([0, 0, 0], world);
+  heavens.add(softClouds);
 
   const sunDisc = ownClay('#FFE7A3', { glow: '#FFD27A', glowStrength: 1.5 });
   const moonDisc = ownClay('#E8EEFF', { glow: '#C9D6FF', glowStrength: 0.7 });
   sunDisc.fog = moonDisc.fog = false;
-  const sunBall = part(sphere(4.2, 32), sunDisc, { shadow: false }, world);
-  const moonBall = part(sphere(3, 32), moonDisc, { shadow: false }, world);
+  const sunBall = part(sphere(4.2, 32), sunDisc, { shadow: false }, heavens);
+  const moonBall = part(sphere(3, 32), moonDisc, { shadow: false }, heavens);
   const starLight = ownClay('#FFFFFF', { glow: '#FFFFFF', glowStrength: 1.4 });
   starLight.fog = false;
   const stars = new InstancedMesh(sphere(0.16, 6), starLight, 130);
@@ -299,7 +313,7 @@ export function createView(ctx: GameContext) {
     stars.setMatrixAt(i, placed);
   }
   stars.frustumCulled = false;
-  world.add(stars);
+  heavens.add(stars);
 
   const dodo = new Dodo();
   dodo.scale.setScalar(0.74);
@@ -341,13 +355,16 @@ export function createView(ctx: GameContext) {
   const { arch, sign } = milestoneArch();
   world.add(arch);
 
-  const box = new Box3();
   const at = new Vector3();
+  /** Middle of the ground the shadows are drawn on. */
+  const lit = new Vector3();
+  const born = new WeakMap<Group, { id: number; at: number }>();
   const skyTop = new Color();
   const skyBottom = new Color();
   let time = 0;
   let dustIn = 0;
   let signShows = 0;
+  let thrown = 0;
 
   function daylight(distance: number, width: number): void {
     const hour = (distance / DAY_METRES) % 1;
@@ -366,35 +383,31 @@ export function createView(ctx: GameContext) {
     stage.scene.environmentIntensity = lerp(a.fill, b.fill, t) * 0.38;
     stage.setAmbient(skyTop, lerp(a.fill, b.fill, t));
 
+    // Both start and finish below the ground, so neither is ever switched on or off in view.
     const day = ((hour + 0.08) % 1) / 0.6;
-    sunBall.visible = day < 1.05;
-    sunBall.position.set(lerp(-16, width + 26, day), Math.sin(day * Math.PI) * 28 + 2, -88);
+    sunBall.visible = day < 1;
+    sunBall.position.set(lerp(-16, width + 26, day), Math.sin(day * Math.PI) * 33 - 5, -88);
     const night = (hour - 0.5) / 0.5;
     moonBall.visible = night > 0;
-    moonBall.position.set(lerp(-10, width + 18, night), Math.sin(night * Math.PI) * 24 + 4, -90);
+    moonBall.position.set(lerp(-10, width + 18, night), Math.sin(night * Math.PI) * 32 - 4, -90);
     const dark = ease(0.46, 0.58, hour) * (1 - ease(0.88, 0.98, hour));
     stars.visible = dark > 0.02;
     starLight.emissiveIntensity = dark * 1.5;
     starLight.color.setScalar(dark);
-    const angle = hour < 0.5 ? lerp(-0.7, 0.8, hour * 2) : lerp(-0.6, 0.6, (hour - 0.5) * 2);
-    at.set(width / 2, 1.5, 0);
-    stage.sun.target.position.copy(at);
-    stage.sun.position.set(at.x + Math.sin(angle) * 20, 24, 15);
+    // One light plays both. Shadows fade out while it swings from the setting one to the rising one.
+    const moonlit = ease(0.48, 0.54, hour) * (1 - ease(0.92, 0.98, hour));
+    const angle = lerp(lerp(-0.9, 0.85, day), lerp(-0.6, 0.6, night), moonlit);
+    stage.sun.shadow.intensity = Math.abs(moonlit * 2 - 1);
+    stage.sun.target.position.copy(lit);
+    stage.sun.position.set(lit.x + Math.sin(angle) * 20, 24, lit.z + 15);
   }
 
   return {
     layout(state: State) {
+      camera.layout(state);
       const { w } = state.field;
-      if (ctx.phase === 'menu') {
-        box.min.set(state.dodo.x - 1.6, 0, -1);
-        box.max.set(state.dodo.x + 3.6, 3.2, 1);
-        stage.fit(box, new Vector3(0.34, 0.2, 1));
-      } else {
-        box.min.set(0, 0, -0.6);
-        box.max.set(w, FIELD_H - GROUND, 0.6);
-        stage.fit(box, new Vector3(-0.16, 0.2, 1));
-      }
-      stage.shadowArea(new Vector3(w / 2, 1.5, 0), Math.max(9, w * 0.62));
+      lit.set(w / 2 + camera.turned * 6, 1.5, -5);
+      stage.shadowArea(lit, Math.max(14, w));
     },
 
     render(prev: State, curr: State, alpha: number, dt: number) {
@@ -406,40 +419,58 @@ export function createView(ctx: GameContext) {
       stretches.forEach((chunk, i) => {
         chunk.position.x = (i - 1) * CHUNK - (scroll % CHUNK);
       });
-      softClouds.position.x = -((time * 0.5 + scroll * 0.02) % 21);
+      softClouds.position.x = -((time * 0.5 + scroll * 0.02) % (CLOUDS * CLOUD_GAP));
+      heavens.position.x = approach(heavens.position.x, camera.turned * 90, 4.5, dt);
       daylight(curr.distance, curr.field.w);
+      camera.follow(curr);
 
       const y = lerp(prev.dodo.y, d.y, alpha);
-      dodo.position.set(d.x + DODO_W / 2, y, 0);
       dodo.pose = curr.phase === 'crashed' ? 'hit' : d.ducking ? 'duck' : d.grounded ? 'run' : 'fly';
       dodo.pace = d.grounded ? 2.6 + curr.speed * 2 : 2.2;
-      if (curr.phase === 'run') dodo.rotation.z = 0;
-      else dodo.rotation.z = d.grounded ? approach(dodo.rotation.z, -TAU, 9, dt) : dodo.rotation.z - dt * 5.5;
+      if (curr.phase === 'run') dodo.rotation.z = thrown = 0;
+      else {
+        dodo.rotation.z = d.grounded ? approach(dodo.rotation.z, -TAU, 9, dt) : dodo.rotation.z - dt * 5.5;
+        const hit = curr.obstacles.find((o) => o.x < d.x + DODO_W && o.x + o.w > d.x);
+        if (hit) {
+          const ahead = hit.x + hit.w / 2 > d.x + DODO_W / 2;
+          const clear = ahead ? hit.x - DODO_W - d.x - 0.2 : hit.x + hit.w - d.x + 0.2;
+          thrown = approach(thrown, clear, 7, dt);
+        }
+      }
+      const { z: turn } = dodo.rotation;
+      dodo.position.set(
+        d.x + DODO_W / 2 + thrown + Math.sin(turn) * MIDDLE,
+        y + (1 - Math.cos(turn)) * MIDDLE,
+        0,
+      );
       dodo.update(running || curr.phase === 'crashed' ? dt : 0);
 
       aura.visible = curr.doubleJump && curr.phase === 'run';
       aura.position.set(dodo.position.x, y + d.h / 2, 0);
       aura.rotation.set(Math.PI / 2 + Math.sin(time * 2.4) * 0.35, Math.cos(time * 2.4) * 0.35, 0);
-      pull.visible = curr.magnet > 0;
+      pull.visible = curr.magnet > 0 && curr.phase === 'run';
       pull.position.copy(aura.position);
       pull.scale.setScalar(1 + ((time * 1.6) % 1) * 1.2);
 
       obstacles.sync(prev.obstacles, curr.obstacles, (object, o, before) => {
         const x = lerp(before.x, o.x, alpha) + o.w / 2;
+        const size = camera.early ? clamp((curr.field.w + 0.25 - o.x) / 1.2, 0.02, 1) : 1;
         if (o.kind === 'cactus') {
           object.position.set(x, 0, 0);
+          object.scale.setScalar(size);
           object.children[0]?.scale.set(1, o.h, 1);
           object.children[1]?.position.setY(o.h * 0.5);
         } else if (o.kind === 'boulder') {
-          object.position.set(x, o.h / 2, 0);
-          object.scale.setScalar(o.h);
+          object.position.set(x, (o.h / 2) * size, 0);
+          object.scale.setScalar(o.h * size);
           object.rotation.z = -x / (o.h / 2);
         } else {
-          object.position.set(x, o.y + o.h / 2 + Math.sin(time * 5 + o.id) * 0.04, 0);
+          object.position.set(x, o.y + o.h / 2 + HEADROOM + Math.sin(time * 5 + o.id) * 0.04, 0);
           const flap = 0.55 + Math.sin(time * 16 + o.id) * 0.55;
           for (const [i, wing] of object.children.entries())
             if (i < 2) wing.rotation.x = i === 0 ? flap : -flap;
           object.rotation.z = Math.sin(time * 3 + o.id) * 0.06;
+          object.scale.setScalar(size);
         }
       });
       pickups.sync(prev.pickups, curr.pickups, (object, p, before) => {
@@ -449,7 +480,13 @@ export function createView(ctx: GameContext) {
           0,
         );
         object.rotation.y = time * 3 + p.id * 0.35;
-        object.scale.setScalar(p.magnet ? 0.8 : 0.62);
+        // Coins around an obstacle start ahead of it, already in view.
+        let birth = born.get(object);
+        if (birth?.id !== p.id) {
+          birth = { id: p.id, at: time };
+          born.set(object, birth);
+        }
+        object.scale.setScalar((p.magnet ? 0.8 : 0.62) * Math.max(0.02, ease(0, 0.2, time - birth.at)));
       });
 
       const next = Math.ceil((curr.distance - 6) / RULES.milestone) * RULES.milestone;
