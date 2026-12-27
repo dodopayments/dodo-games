@@ -92,10 +92,12 @@ export function createWeather(ctx: GameContext) {
     }
     const bank = bake(layer);
     const span = every * count;
-    const next = bank.clone();
-    next.position.x = span;
     const model = group([0, 0, z], root);
-    model.add(bank, next);
+    for (const turn of [-1, 0, 1]) {
+      const copy = bank.clone();
+      copy.position.x = turn * span;
+      model.add(copy);
+    }
     return { model, span };
   });
 
@@ -161,7 +163,8 @@ export function createWeather(ctx: GameContext) {
     update(
       dt: number,
       state: { score: number; rain: number; speed: number },
-      view: { scroll: number; time: number; width: number; height: number },
+      /** `left` and `right` are the edges of the picture where the pipes are. */
+      view: { scroll: number; time: number; width: number; height: number; left: number; right: number },
       live: boolean,
     ): void {
       const raining = state.rain > 0;
@@ -208,7 +211,7 @@ export function createWeather(ctx: GameContext) {
       rain.visible = wet > 0.02;
       if (!rain.visible) return;
       const wind = reducedMotion() ? 0.5 : 1.6 + state.speed * 0.28;
-      const wide = view.width + 6;
+      const wide = view.right - view.left + 6;
       const tall = view.height + 3;
       slant.makeRotationZ(-Math.atan2(wind, 11));
       rain.count = Math.ceil(wet * (reducedMotion() ? 60 : DROPS));
@@ -221,7 +224,7 @@ export function createWeather(ctx: GameContext) {
         }
         matrix.copy(slant);
         matrix.scale(stretch.set(1, 0.6 + drop.speed * 0.06, 1));
-        matrix.setPosition(drop.x * wide - 2, drop.y * tall, drop.z);
+        matrix.setPosition(view.left - 2 + drop.x * wide, drop.y * tall, drop.z);
         rain.setMatrixAt(i, matrix);
       });
       rain.instanceMatrix.needsUpdate = true;

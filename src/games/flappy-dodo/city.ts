@@ -196,9 +196,9 @@ export function createCity(): City {
   const curb = band(-0.92, -0.78).add(band(0.93, 1.07)).clamp(0, 1);
   ground.colorNode = mix(paved, color(LIME), curb);
   const floor = part(
-    new PlaneGeometry(260, 110),
+    new PlaneGeometry(260, 146),
     ground,
-    { at: [20, 0, -46], turn: [-Math.PI / 2, 0, 0] },
+    { at: [20, 0, -28], turn: [-Math.PI / 2, 0, 0] },
     root,
   );
   floor.castShadow = false;
@@ -235,7 +235,7 @@ export function createCity(): City {
       const span = 44;
       for (const { model, start, speed } of traffic) {
         const at = start + speed * time - distance;
-        model.position.x = (((at % span) + span) % span) - 14;
+        model.position.x = (((at % span) + span) % span) - 24;
       }
     },
     light(amount) {

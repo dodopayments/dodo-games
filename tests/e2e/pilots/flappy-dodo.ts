@@ -15,7 +15,7 @@ export const pilot: Pilot<State> = {
   scored: (state) => state.score > 0,
 
   play: (player, done) => fly(player, done, () => player.press('Space')),
-  touch: (player, done) => fly(player, done, () => player.tap(190, 420)),
+  touch: (player, done) => fly(player, done, () => player.tap(190, 300)),
 
   /** Hands off: the ground is less than a second away. */
   finish: (player) =>
