@@ -247,6 +247,9 @@ export function createView(ctx: GameContext) {
   const at = new Vector3();
   const box = new Box3();
   let shownW = RULES.paddleW;
+  /** How far the paddle is drawn from its place, and where that was last. */
+  let slip = 0;
+  let shownX = 0;
   let flash = 0;
   let sink = 0;
   let time = 0;
@@ -334,7 +337,9 @@ export function createView(ctx: GameContext) {
         lamp.material = done ? lampDone : i + 1 === curr.level ? lampNow : lampOff;
       });
 
-      const px = worldX(lerp(prev.paddle.x, curr.paddle.x, alpha));
+      slip = approach(slip, 0, RULES.follow, dt);
+      const px = worldX(lerp(prev.paddle.x, curr.paddle.x, alpha)) + slip;
+      shownX = px;
       shownW = approach(shownW, curr.paddle.w, 16, dt);
       flash = approach(flash, 0, 7, dt);
       sink = approach(sink, 0, 14, dt);
@@ -413,6 +418,8 @@ export function createView(ctx: GameContext) {
     },
 
     raise(state: State) {
+      // A new layer starts with the paddle in the middle. It slides there instead of vanishing from under the pointer.
+      slip = state.tick === 0 ? 0 : shownX - worldX(state.paddle.x);
       wall.raise(state.bricks);
       layTracks(state);
       if (medals.visible) medalsLeave = 0.25;

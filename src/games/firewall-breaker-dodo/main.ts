@@ -1,3 +1,5 @@
+import './style.css';
+import { Vector3 } from 'three/webgpu';
 import { clamp } from '../../engine/math.ts';
 import { range } from '../../engine/rng.ts';
 import { startGame } from '../../engine/runtime.ts';
@@ -134,6 +136,9 @@ void startGame<State, Controls, FirewallEvent>({
       if (p.touch) pointer = null;
     });
 
+    /** Points of the chain reaction under way, shown as one number when it ends. One per brick would pile up. */
+    let chained = { points: 0, at: new Vector3() };
+
     function announceLayer(level: number): void {
       const { name, sub } = levelAt(level);
       audio.play('gate');
@@ -141,10 +146,10 @@ void startGame<State, Controls, FirewallEvent>({
     }
 
     function broke(event: Extract<FirewallEvent, { type: 'break' }>): void {
-      const { brick, combo, points, chained } = event;
+      const { brick, combo, points } = event;
       const pitch = 1 + Math.min(combo, 14) * 0.03;
       const at = view.brickAt(brick);
-      audio.play(BREAK_SOUND[brick.kind], { pitch, volume: chained ? 0.7 : 1 });
+      audio.play(BREAK_SOUND[brick.kind], { pitch, volume: event.chained ? 0.7 : 1 });
       if (combo >= 2 && combo % 3 === 0) audio.play('combo', { pitch });
       const explosive = brick.kind === 'X';
       fx.burst(at, {
@@ -157,12 +162,11 @@ void startGame<State, Controls, FirewallEvent>({
         spread: 0.2,
       });
       if (explosive) {
-        fx.shake(chained ? 0.22 : 0.42, 0.22);
-        if (!chained) fx.hitStop(0.05);
+        fx.shake(event.chained ? 0.22 : 0.42, 0.22);
+        if (!event.chained) fx.hitStop(0.05);
       } else if (combo >= 9 || brick.kind === 'C') fx.shake(0.2, 0.1);
-      if (combo >= 3 || points >= 45) {
-        // Neighbours in a chain go off together. Every other column sits higher so the numbers stay apart.
-        if (chained) at.y += (brick.col % 2) * 0.45;
+      if (event.chained) chained = { points: chained.points + points, at };
+      else if (combo >= 3 || points >= 45) {
         fx.text(at, `+${points}`, { color: SKIN[brick.kind], size: 18 + Math.min(combo, 12) });
       }
     }
@@ -186,6 +190,7 @@ void startGame<State, Controls, FirewallEvent>({
         const state = createState(seed);
         if (ctx.phase === 'menu') buildLayer(state, SHOWCASE);
         pointer = parked = null;
+        chained.points = 0;
         view.clearMedals();
         view.raise(state);
         return state;
@@ -214,6 +219,9 @@ void startGame<State, Controls, FirewallEvent>({
         best.set(Math.max(ctx.best, state.score));
         lives.set(state.lives);
         combo.set(`x${state.combo}`);
+        if (chained.points === 0 || state.chain.length > 0) return;
+        fx.text(chained.at, `+${chained.points}`, { color: SKIN.X, size: 30 });
+        chained.points = 0;
       },
       event(event, state, live) {
         if (event.type === 'layer') view.raise(state);
